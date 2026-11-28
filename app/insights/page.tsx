@@ -1,84 +1,68 @@
 import type { Metadata } from "next";
-import { JournalEntry } from "@/components/Cards";
-import { ArchCrosses, WorkBanner } from "@/components/WorkBanner";
+import { PageHero } from "@/components/Blocks";
+import { Closing } from "@/components/Closing";
+import { RouteMap } from "@/components/Glyphs";
 
 export const metadata: Metadata = {
-  title: "Insights | Mosaic Labs",
-  description:
-    "Field notes, technical analysis, and strategic perspectives on real-world data infrastructure, privacy compliance, and physical AI.",
+  title: "Field notes | Mosaic Labs",
+  description: "Notes from our work: waste collection routes with AMC, document scanning, and Indic speech data.",
 };
+
+const NOTES = [
+  {
+    id: "amc",
+    client: "Ahmedabad Municipal Corporation (ongoing)",
+    title: "Where the waste route can be shorter.",
+    body: [
+      "Waste collection costs are set by routes and by how well waste is sorted at source. Both were recorded, but not in a form anyone could analyse together.",
+      "We are structuring data on bins, routes and segregation practices so that route planning can be optimised and segregation gaps can be seen street by street. The goal is smarter, lower-cost collection.",
+    ],
+    visual: <RouteMap />,
+  },
+  {
+    id: "documents",
+    client: "Document scanning",
+    title: "Paper in, structured data out.",
+    body: [
+      "Businesses still run on scanned PDFs, phone photos of forms, tables inside contracts and ID cards. We turn them into clean, structured data.",
+      "Every extracted value stays linked to its place on the page. Numbers are digit-perfect or flagged for human review, never silently changed.",
+    ],
+  },
+  {
+    id: "voice",
+    client: "Voice AI",
+    title: "Speech the way people actually speak.",
+    body: [
+      "Speech models trained on standard accents struggle with regional pronunciation and mixed-language sentences. We collect and structure Hindi, Indian English and Gujarati speech, including Kathiyawadi and Northern Gujarati variation and natural code-switching, with verified transcripts.",
+    ],
+  },
+];
 
 export default function InsightsPage() {
   return (
     <>
-      <section className="section hero-section subpage-hero">
-        <div className="container">
-          <div className="section-eyebrow" data-reveal>
-            Research &amp; Publications
-          </div>
-          <h1 className="section-title" style={{ fontSize: "clamp(36px, 5.5vw, 68px)" }} data-reveal>
-            The Mosaic Journal.
-          </h1>
-          <p className="section-subtitle" data-reveal>
-            Field notes, technical analysis, and strategic perspectives on real-world data infrastructure, privacy
-            compliance, and physical AI.
-          </p>
-        </div>
-      </section>
+      <PageHero kicker="Field notes" title="What we have learned, building the data.">
+        <p>Short notes from real projects. No trend pieces.</p>
+      </PageHero>
 
       <section className="section">
-        <ArchCrosses />
-        <div className="container">
-          <div className="insights-journal-list">
-            <JournalEntry
-              reveal
-              heading="h2"
-              href="#"
-              date="2026.08"
-              category="STRATEGY"
-              title="The Real-World Data Bottleneck: Why AI Progress Depends on Physical Ground-Truth"
-            >
-              Foundation models have consumed the public web. The next frontier in robotics, energy, and physical
-              automation demands high-quality, ground-truth data from the physical layer that has never been digitized.
-            </JournalEntry>
-            <JournalEntry
-              reveal
-              heading="h2"
-              href="#"
-              date="2026.06"
-              category="COMPLIANCE"
-              title="Privacy by Design in Real-World Computer Vision: Automated Redaction at Scale"
-            >
-              How automated PII redaction, facial blurring, and license plate masking enable high-performance vision
-              training while maintaining strict alignment with DPDP and international privacy frameworks.
-            </JournalEntry>
-            <JournalEntry
-              reveal
-              heading="h2"
-              href="#"
-              date="2026.04"
-              category="DATA ARCHITECTURE"
-              title="Beyond One-Off Datasets: Why Enterprises Are Moving to Data as a Service"
-            >
-              Physical operating environments evolve continuously. Why static benchmark datasets degrade rapidly and how
-              subscription data feeds ensure model durability over time.
-            </JournalEntry>
-            <JournalEntry
-              reveal
-              heading="h2"
-              href="#"
-              date="2026.02"
-              category="METHODOLOGY"
-              title="Bridging the Agronomic Annotation Gap: From Raw Aerial Imagery to Actionable Yield Insights"
-            >
-              Examining why general-purpose crowd labeling fails on specialized agricultural data, and how domain-expert
-              annotation networks produce high-fidelity crop health models.
-            </JournalEntry>
-          </div>
+        <div className="container notes">
+          {NOTES.map((n) => (
+            <article className={`note${n.visual ? " has-visual" : ""}`} id={n.id} key={n.id} data-reveal>
+              <div className="note-copy">
+                <p className="case-client">{n.client}</p>
+                <h2 className="display-3">{n.title}</h2>
+                {n.body.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+              {n.visual}
+            </article>
+          ))}
         </div>
       </section>
 
-      <WorkBanner title="Build your domain's data foundation." />
+      <Closing />
     </>
   );
 }

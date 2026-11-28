@@ -1,101 +1,58 @@
 import type { Metadata } from "next";
-import { MiniViz } from "@/components/MiniCanvases";
-import { ArchCrosses, WorkBanner } from "@/components/WorkBanner";
+import { PageHero, Points } from "@/components/Blocks";
+import { Closing } from "@/components/Closing";
 
 export const metadata: Metadata = {
-  title: "What We Do | Mosaic Labs",
+  title: "What we do | Mosaic Labs",
   description:
-    "Multi-channel data sourcing, annotation and quality assurance, and Data as a Service delivery for physical-world AI.",
+    "The full data pipeline: acquiring raw data from the field, cleaning it, structuring and labelling it, and delivering it in Markdown, JSON or Excel.",
 };
-
-const PANELS = [
-  {
-    viz: "infra",
-    num: "01",
-    tag: "Acquisition",
-    title: "Multi-Channel Sourcing",
-    body: "We acquire physical-world data across three primary channels: curated public repositories, targeted on-demand capture campaigns, and exclusive data partnerships with domain operators.",
-    specs: [
-      "Curated open-access & public repository ingestion with copyright auditing",
-      "Custom field capture campaigns: aerial drones, LiDAR, dashcams, and IoT sensors",
-      "Commercial partnership networks with fleet, utility, and infrastructure operators",
-    ],
-  },
-  {
-    viz: "intelligence",
-    num: "02",
-    tag: "Quality & Verification",
-    title: "Annotation & Structuring",
-    body: "Raw sensor signals are normalized, cleaned, and labeled to exacting standards. Automated PII redaction and domain-expert validation ensure privacy and benchmark-grade accuracy.",
-    specs: [
-      "Automated privacy redaction: facial blurring & license plate masking (DPDP-aligned)",
-      "Domain-expert annotation: 2D/3D bounding boxes, semantic segmentation & spatial metadata",
-      "Multi-tier QA: automated statistical validation + human expert peer review",
-    ],
-  },
-  {
-    viz: "real",
-    num: "03",
-    tag: "Delivery & Intelligence",
-    title: "Data as a Service & Models",
-    body: "We deliver structured datasets formatted for instant AI model consumption, provide ongoing subscription feeds that refresh as reality changes, and train applied domain models directly.",
-    specs: [
-      "Immediate format ingestion: COCO, YOLO, GeoJSON, Parquet, and custom schemas",
-      "Ongoing subscription feeds that continuously refresh as physical environments change",
-      "Specialized applied AI models tuned directly to your operating domain",
-    ],
-  },
-] as const;
 
 export default function WhatWeDoPage() {
   return (
     <>
-      <section className="section hero-section subpage-hero">
-        <div className="container">
-          <div className="section-eyebrow" data-reveal>
-            Core Capabilities
-          </div>
-          <h1 className="section-title" style={{ fontSize: "clamp(36px, 5.5vw, 68px)" }} data-reveal>
-            The Architecture of Real-World Data.
-          </h1>
-          <p className="section-subtitle" data-reveal>
-            Three integrated capabilities that turn fragmented physical reality into clean, structured, and auditable
-            datasets for artificial intelligence.
-          </p>
-        </div>
-      </section>
+      <PageHero kicker="What we do" title="We build the dataset your problem needs.">
+        <p>
+          Not a generic dataset, and not a tool you have to learn. We take the information you have, or go and get it,
+          and turn it into structured, labelled data that fits the question you are trying to answer.
+        </p>
+      </PageHero>
 
-      <section className="section">
-        <ArchCrosses />
-        <div className="container">
-          <div className="capabilities-panels">
-            {PANELS.map((p) => (
-              <div className="editorial-panel" data-reveal key={p.num}>
-                <div>
-                  <div className="panel-mini-viz">
-                    <MiniViz type={p.viz} />
-                  </div>
-                  <div className="panel-header">
-                    <span className="panel-num">{p.num}</span>
-                    <span className="panel-tag">{p.tag}</span>
-                  </div>
-                  <h2 className="panel-title">{p.title}</h2>
-                  <p className="panel-body">{p.body}</p>
-                  <ul className="panel-specs">
-                    {p.specs.map((s) => (
-                      <li className="panel-spec-item" key={s}>
-                        {s}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <Points
+        numbered
+        title="The whole pipeline, in one place."
+        lede="Four steps, owned end to end, so nothing is lost between vendors."
+        items={[
+          {
+            title: "Acquire",
+            body: "Raw data from the field: documents, photos, recordings, consumption and operational exports, or new collection when the data does not exist yet.",
+          },
+          {
+            title: "Clean and preprocess",
+            body: "Straighten, de-noise, de-duplicate and correct misreads. Values we cannot confirm are flagged for a person, never guessed.",
+          },
+          {
+            title: "Structure and label",
+            body: "Every value gets a name, a type and a line back to the exact source it came from. Labels follow a schema agreed with you before work starts.",
+          },
+          {
+            title: "Deliver",
+            body: "Markdown, JSON or Excel, in the shape your team already uses, ready to open immediately.",
+          },
+        ]}
+      />
 
-      <WorkBanner title="Turn your physical domain into AI-ready intelligence." />
+      <Points
+        title="What you can count on."
+        items={[
+          { title: "Traceable", body: "Every value keeps a reference to its source page, file and position." },
+          { title: "Digit-perfect, or flagged", body: "Numbers are either exactly right or clearly marked for human review. Never silently changed." },
+          { title: "Built for your problem", body: "We start from the decision you need to make, then design the dataset around it." },
+          { title: "Fairly priced", body: "You pay for the dataset you need, quoted up front, not for a platform you do not." },
+        ]}
+      />
+
+      <Closing />
     </>
   );
 }

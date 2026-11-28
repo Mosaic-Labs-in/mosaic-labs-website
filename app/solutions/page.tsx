@@ -1,183 +1,80 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
-import { AiDomainCard, WorldCard, WorldMetrics } from "@/components/Cards";
-import { EnergyCanvas, InfraCanvas } from "@/components/MiniCanvases";
-import { ArchCrosses, WorkBanner } from "@/components/WorkBanner";
+import Link from "next/link";
+import { PageHero } from "@/components/Blocks";
+import { Closing } from "@/components/Closing";
+import { DomainGlyph } from "@/components/Glyphs";
 
 export const metadata: Metadata = {
-  title: "Solutions | Mosaic Labs",
-  description:
-    "Mosaic Labs solutions across physical domains: Agriculture, Energy & Utilities, Roads, Infrastructure, Disaster Response, and Manufacturing.",
+  title: "Domains | Mosaic Labs",
+  description: "Four domains explored so far: energy, voice AI, visual data and document scanning.",
 };
 
-function Sector({
-  eyebrow,
-  title,
-  details,
-  metrics,
-  canvas,
-  footer,
-}: {
-  eyebrow: string;
-  title: string;
-  details: string[];
-  metrics: [string, string][];
-  canvas: ReactNode;
-  footer: [string, string][];
-}) {
-  return (
-    <section className="section">
-      <ArchCrosses />
-      <div className="container">
-        <div className="problem-grid" style={{ alignItems: "flex-start" }}>
-          <div data-reveal>
-            <div className="section-eyebrow">{eyebrow}</div>
-            <h2 className="problem-statement">{title}</h2>
-            {details.map((d) => (
-              <p className="problem-detail" key={d}>
-                {d}
-              </p>
-            ))}
-            <WorldMetrics metrics={metrics} style={{ marginTop: 36 }} />
-          </div>
-
-          <div className="problem-visualizer" data-reveal>
-            <div className="problem-canvas-container">{canvas}</div>
-            <div className="problem-visual-footer">
-              {footer.map(([label, tag]) => (
-                <span key={label}>
-                  {label}: <span className="metric-tag">{tag}</span>
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
+const DOMAINS = [
+  {
+    kind: "energy",
+    name: "Energy",
+    body: "We build datasets from consumption and operational data to support analytics and efficiency work: readings, bills and logs that arrive in many layouts, brought into one consistent, traceable table.",
+    list: ["Consumption and billing records", "Operational and equipment logs", "Consistent units, periods and identifiers"],
+  },
+  {
+    kind: "voice",
+    name: "Voice AI",
+    body: "We collect and structure speech data for training and evaluating voice-driven systems, with verified transcripts and documented speaker and dialect criteria.",
+    list: ["Hindi, Indian English and Gujarati", "Regional dialects and natural code-switching", "Consent-based collection"],
+    href: "/voice-data",
+  },
+  {
+    kind: "visual",
+    name: "Visual data",
+    body: "We turn images and video into labelled, machine-ready datasets, including review and defect labelling of existing infrastructure inspection imagery.",
+    list: ["Road, bridge and dam imagery", "Defects graded against agreed taxonomies", "Reviewer checks on every batch"],
+    href: "/infrastructure-data",
+  },
+  {
+    kind: "docs",
+    name: "Document scanning",
+    body: "DocPrep, our product, converts scanned PDFs, phone photos, forms, tables, contracts and ID cards into clean structured data.",
+    list: ["Scans and phone photos", "Forms, tables and contracts", "ID cards"],
+    href: "/products/docprep",
+  },
+] as const;
 
 export default function SolutionsPage() {
   return (
     <>
-      <section className="section hero-section subpage-hero">
-        <div className="container">
-          <div className="section-eyebrow" data-reveal>
-            Enterprise Domains
-          </div>
-          <h1 className="section-title" style={{ fontSize: "clamp(36px, 5.5vw, 68px)" }} data-reveal>
-            Solutions for Complex Physical Worlds.
-          </h1>
-          <p className="section-subtitle" data-reveal>
-            Physical industries require specialized data capture, expert annotation, and continuous ground-truth. We
-            turn complex physical environments into structured datasets and applied models.
-          </p>
-        </div>
-      </section>
-
-      <Sector
-        eyebrow="Sector 01"
-        title="Energy & Utilities"
-        details={[
-          "Grid modernization, renewable energy expansion, and utility asset management require continuous visibility across thousands of distributed physical miles.",
-          "Mosaic delivers transmission corridor mapping, solar and wind farm inspection imagery, vegetation encroachment tracking, and utility easement datasets formatted for immediate AI integration.",
-        ]}
-        metrics={[
-          ["SUBSCRIPTION FEEDS", "Continuous temporal updates"],
-          ["SPATIAL & VISUAL", "High-resolution inspection ground-truth"],
-        ]}
-        canvas={<EnergyCanvas />}
-        footer={[
-          ["ASSET CONDITION", "MONITORED"],
-          ["TRANSMISSION CORRIDOR", "VERIFIED"],
-        ]}
-      />
-
-      <Sector
-        eyebrow="Sector 02"
-        title="Roads & Transportation"
-        details={[
-          "Autonomous mobility, roadway asset management, and municipal transportation systems depend on survey-grade, geo-referenced, and privacy-compliant physical datasets.",
-          "Mosaic captures and structures street-level pavement distress data, road sign and marking inventories, multi-angle lane geometry, and transport corridors with automated PII redaction.",
-        ]}
-        metrics={[
-          ["GEO-REFERENCED", "Survey-grade road mapping"],
-          ["PRIVACY-REDACTED", "Automated face & plate blur"],
-        ]}
-        canvas={<InfraCanvas />}
-        footer={[
-          ["ROAD NETWORK", "MAPPED"],
-          ["PRIVACY REDACTION", "ENFORCED"],
-        ]}
-      />
+      <PageHero kicker="Domains" title="Four domains, explored so far.">
+        <p>Each one starts with different raw material. The method stays the same: build the dataset that fits the problem, and keep every value traceable.</p>
+      </PageHero>
 
       <section className="section">
-        <ArchCrosses />
         <div className="container">
-          <div data-reveal>
-            <div className="section-eyebrow">Sector Breadth</div>
-            <h2 className="section-title">Specialized Domain Coverage.</h2>
-            <p className="section-subtitle">
-              Beyond energy and transportation corridors, Mosaic builds custom pipelines and subscription feeds across
-              core physical industries.
-            </p>
-          </div>
-
-          <div className="solutions-world-grid" data-reveal>
-            <WorldCard
-              eyebrow="Domain 03"
-              title="Agriculture & Food Systems"
-              metrics={[
-                ["MULTISPECTRAL", "Aerial & satellite feeds"],
-                ["AGRONOMIC EXPERT", "Ground-truth labels"],
-              ]}
-            >
-              Multispectral and hyperspectral crop health imagery, soil condition datasets, yield prediction training
-              sets, agricultural machinery telemetry, and agronomic expert annotations.
-            </WorldCard>
-
-            <WorldCard
-              eyebrow="Domain 04"
-              title="Infrastructure & Built Environment"
-              metrics={[
-                ["ASSET INTEGRITY", "Sub-millimeter distress"],
-                ["DIGITAL TWIN", "Photogrammetric 3D"],
-              ]}
-            >
-              Construction progress aerial capture, structural inspection imagery, bridge and tunnel condition
-              assessments, and urban digital twin baseline data with precise spatial referencing.
-            </WorldCard>
-
-            <WorldCard
-              eyebrow="Domain 05"
-              title="Disaster Response & Climate"
-              metrics={[
-                ["RAPID CAPTURE", "Emergency campaign dispatch"],
-                ["MULTI-TEMPORAL", "Pre- & post-event baselines"],
-              ]}
-            >
-              Post-storm damage assessment imagery, flood inundation tracking, wildfire perimeter monitoring, and
-              climate resilience modeling datasets ready for rapid emergency response.
-            </WorldCard>
-
-            <WorldCard
-              eyebrow="Domain 06"
-              title="Manufacturing & Industrial AI"
-              metrics={[
-                ["HIGH DEFECT FIDELITY", "Micro-fracture & surface flaw"],
-                ["BENCHMARK READY", "COCO & YOLO formatted"],
-              ]}
-            >
-              Factory floor computer vision, defect inspection datasets, equipment condition monitoring, and industrial
-              safety compliance verification feeds for manufacturing intelligence.
-            </WorldCard>
-
-            <AiDomainCard eyebrow="Domain 07" />
-          </div>
+          <ul className="domain-rows" data-stagger>
+            {DOMAINS.map((d) => (
+              <li className="domain-row" key={d.name} id={d.kind}>
+                <DomainGlyph kind={d.kind} />
+                <div>
+                  <h2 className="display-3">{d.name}</h2>
+                  <p>{d.body}</p>
+                  {"href" in d && (
+                    <Link href={d.href} className="text-link">
+                      {d.kind === "docs" ? "Meet DocPrep" : `More on ${d.name.toLowerCase()}`}
+                    </Link>
+                  )}
+                </div>
+                <ul className="ticks">
+                  {d.list.map((l) => (
+                    <li key={l}>{l}</li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <WorkBanner title="Build your domain's data foundation." />
+      <Closing title="Your domain could be next.">
+        If your problem lives in data nobody has structured yet, that is exactly where we start.
+      </Closing>
     </>
   );
 }

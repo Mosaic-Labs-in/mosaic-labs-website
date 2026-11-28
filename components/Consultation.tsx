@@ -4,25 +4,19 @@ import { createContext, useContext, useEffect, useRef, useState, type FormEvent,
 
 const OpenConsultation = createContext<() => void>(() => {});
 
-const DOMAINS = [
-  "Agriculture & Crop Analytics",
-  "Energy & Utilities",
-  "Roads & Transportation",
-  "Infrastructure & Inspection Data",
-  "Voice & Speech Data (Indic AI)",
-  "Artificial Intelligence",
-  "Disaster Response & Climate",
-  "Manufacturing & Industrial",
-  "Custom Physical Domain",
-];
+const EMAIL = "mosaiclabs17@gmail.com";
+const DOMAINS = ["Energy", "Voice AI", "Visual data", "Document scanning", "Something else"];
+const FORMATS = ["JSON", "Excel", "Markdown", "Not sure yet"];
 
 export function ConsultButton({
   className,
   onClick,
+  magnetic,
   children,
 }: {
   className?: string;
   onClick?: () => void;
+  magnetic?: boolean;
   children: ReactNode;
 }) {
   const open = useContext(OpenConsultation);
@@ -30,6 +24,8 @@ export function ConsultButton({
     <button
       type="button"
       className={className}
+      data-magnetic={magnetic || undefined}
+      data-cursor={magnetic ? "Talk to us" : undefined}
       onClick={() => {
         onClick?.();
         open();
@@ -40,16 +36,16 @@ export function ConsultButton({
   );
 }
 
-/** Holds the consultation drawer and lets any ConsultButton below it open the drawer. */
+/** Holds the conversation sheet; any ConsultButton below it opens the sheet. */
 export function ConsultationProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const [sent, setSent] = useState(false);
+  const firstField = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) return;
     document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
+    firstField.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
     return () => {
@@ -58,105 +54,104 @@ export function ConsultationProvider({ children }: { children: ReactNode }) {
     };
   }, [open]);
 
-  // Note: Form submission handling. Can be wired to an API route or form service.
+  // No backend: hand the message to the visitor's mail app, so nothing is ever silently dropped.
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const form = e.currentTarget;
-    setStatus("sending");
-    setTimeout(() => {
-      setStatus("sent");
-      setTimeout(() => {
-        form.reset();
-        setStatus("idle");
-        setOpen(false);
-      }, 1600);
-    }, 700);
+    const f = new FormData(e.currentTarget);
+    const subject = `Data problem: ${f.get("domain")}`;
+    const body = [
+      `Name: ${f.get("name")}`,
+      `Organisation: ${f.get("org") || "-"}`,
+      `Domain: ${f.get("domain")}`,
+      `Preferred format: ${f.get("format")}`,
+      "",
+      `${f.get("problem")}`,
+    ].join("\n");
+    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    setSent(true);
   };
 
   return (
-    <OpenConsultation.Provider value={() => setOpen(true)}>
+    <OpenConsultation.Provider value={() => (setSent(false), setOpen(true))}>
       {children}
 
       <div
-        className={`modal-overlay${open ? " open" : ""}`}
+        className={`sheet-overlay${open ? " is-open" : ""}`}
         onClick={(e) => e.target === e.currentTarget && setOpen(false)}
+        inert={!open}
       >
-        <div className="modal-drawer" role="dialog" aria-modal="true" aria-labelledby="consultation-title">
-          <div>
-            <button
-              ref={closeRef}
-              type="button"
-              className="modal-close-btn"
-              aria-label="Close dialog"
-              onClick={() => setOpen(false)}
-            >
-              <span>ESC</span> [✕]
-            </button>
+        <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="consult-title">
+          <div className="sheet-grip" aria-hidden="true"></div>
+          <button type="button" className="sheet-close" aria-label="Close" onClick={() => setOpen(false)}>
+            Close
+          </button>
 
-            <div className="section-eyebrow">Data Consultation</div>
-            <h3 className="modal-title" id="consultation-title">
-              Initiate Your Data Pipeline
-            </h3>
-            <p className="modal-desc">
-              Tell us about your target domain, data collection requirements, or annotation needs. A Mosaic data
-              architect will review your specification.
-            </p>
+          <h2 className="sheet-title" id="consult-title">
+            Bring us the problem.
+          </h2>
+          <p className="sheet-desc">Tell us what you are trying to decide or build. We reply with how we would build the data for it, and what it would cost.</p>
 
-            <form className="modal-form" onSubmit={submit}>
-              <div className="form-group">
-                <label className="form-label" htmlFor="consult-name">
-                  Full Name
+          {sent ? (
+            <div className="sheet-sent" role="status">
+              <p>Your mail app should now be open with the message written. Send it from there and we will reply to you directly.</p>
+              <p>
+                Nothing opened? Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+              </p>
+            </div>
+          ) : (
+            <form className="form" onSubmit={submit}>
+              <div className="form-row">
+                <label className="field">
+                  <span className="field-label">Your name</span>
+                  <input ref={firstField} name="name" type="text" className="field-input" autoComplete="name" required />
                 </label>
-                <input id="consult-name" name="name" type="text" className="form-input" placeholder="Alexis Vance" autoComplete="name" required />
+                <label className="field">
+                  <span className="field-label">Organisation (optional)</span>
+                  <input name="org" type="text" className="field-input" autoComplete="organization" />
+                </label>
               </div>
 
-              <div className="form-group">
-                <label className="form-label" htmlFor="consult-email">
-                  Work Email
-                </label>
-                <input id="consult-email" name="email" type="email" className="form-input" placeholder="alexis@enterprise.com" autoComplete="email" required />
-              </div>
-
-              <div className="form-group">
-                <label className="form-label" htmlFor="consult-domain">
-                  Domain Focus
-                </label>
-                <select id="consult-domain" name="domain" className="form-select">
-                  {DOMAINS.map((d) => (
-                    <option key={d}>{d}</option>
+              <fieldset className="field">
+                <legend className="field-label">Domain</legend>
+                <div className="chips">
+                  {DOMAINS.map((d, i) => (
+                    <label className="chip" key={d}>
+                      <input type="radio" name="domain" value={d} defaultChecked={i === 0} />
+                      <span>{d}</span>
+                    </label>
                   ))}
-                </select>
-              </div>
+                </div>
+              </fieldset>
 
-              <div className="form-group">
-                <label className="form-label" htmlFor="consult-scope">
-                  Data Requirements &amp; Pipeline Scope
-                </label>
+              <label className="field">
+                <span className="field-label">The problem, in your words</span>
                 <textarea
-                  id="consult-scope"
-                  name="scope"
-                  className="form-textarea"
-                  rows={3}
-                  placeholder="Describe your target geography, sensor modalities, collection frequency, or annotation requirements..."
+                  name="problem"
+                  className="field-input"
+                  rows={4}
+                  required
+                  placeholder="We have 4,000 scanned delivery notes and need the line items in Excel."
                 ></textarea>
-              </div>
+              </label>
 
-              <button
-                type="submit"
-                className="cta-pill cta-pill-solid"
-                style={{ width: "100%", justifyContent: "center", marginTop: 8 }}
-                disabled={status !== "idle"}
-              >
-                {status === "idle" && "Submit Data Inquiry →"}
-                {status === "sending" && "Submitting Data Inquiry..."}
-                {status === "sent" && "Inquiry Received ✓"}
+              <fieldset className="field">
+                <legend className="field-label">Format you need</legend>
+                <div className="chips">
+                  {FORMATS.map((d, i) => (
+                    <label className="chip" key={d}>
+                      <input type="radio" name="format" value={d} defaultChecked={i === 3} />
+                      <span>{d}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <button type="submit" className="btn btn-solid btn-block">
+                Write the email
               </button>
+              <p className="form-note">Opens your mail app with this message filled in.</p>
             </form>
-          </div>
-
-          <div style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--ink-muted)", marginTop: 32 }}>
-            DATA AS A SERVICE · PRIVACY BY DESIGN · MOSAIC LABS
-          </div>
+          )}
         </div>
       </div>
     </OpenConsultation.Provider>
