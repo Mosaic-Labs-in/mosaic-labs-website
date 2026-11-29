@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, JetBrains_Mono, Shippori_Mincho } from "next/font/google";
+import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { ConsultationProvider } from "@/components/Consultation";
 import { EasterEggs } from "@/components/EasterEggs";
 import { Footer } from "@/components/Footer";
@@ -7,7 +8,17 @@ import { Header } from "@/components/Header";
 import { SiteEffects } from "@/components/SiteEffects";
 import "./globals.css";
 
-const display = Shippori_Mincho({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display" });
+// Shippori Mincho (SIL OFL) is a Japanese face Google ships as ~120 unicode-range files per weight.
+// These are its Latin glyphs merged and subset into one 13 KB file per weight (fontTools).
+const display = localFont({
+  src: [
+    { path: "./fonts/shippori-500.woff2", weight: "500" },
+    { path: "./fonts/shippori-600.woff2", weight: "600" },
+    { path: "./fonts/shippori-700.woff2", weight: "700" },
+  ],
+  variable: "--font-display",
+  adjustFontFallback: "Times New Roman",
+});
 const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-sans" });
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
 

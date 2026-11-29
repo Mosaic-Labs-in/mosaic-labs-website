@@ -76,7 +76,7 @@ Measured contrast:
 - **Instrument Sans** is the work: UI and body text.
 - **JetBrains Mono** is used only for real data values.
 
-Fonts are loaded with `next/font`: self-hosted, no layout shift, no blocking `@import`.
+Fonts are loaded with `next/font`: self-hosted, no layout shift, no blocking `@import`. Shippori Mincho is a Japanese face that Google serves as ~120 files per weight; loading it from Google preloaded all of them (7.7 MB per page). `app/fonts/` holds its Latin glyphs merged and subset with fontTools into one 13 KB file per weight (the font is SIL OFL, which permits this). Measured on a phone viewport: home page 7.7 MB to 336 KB, stylesheet 100 KB to 10 KB gzipped.
 
 ### Japanese principles → UI decisions
 | Principle | Applied as |
