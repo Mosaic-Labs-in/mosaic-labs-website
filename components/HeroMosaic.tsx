@@ -39,7 +39,6 @@ export function HeroMosaic() {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    let raf = 0;
     const apply = (p: number) => {
       tiles.current.forEach((t, i) => {
         if (!t) return;
@@ -51,16 +50,59 @@ export function HeroMosaic() {
     };
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return apply(1);
 
-    const tick = () => {
-      raf = 0;
-      apply(Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.55))));
+    // Idle scatter: left alone for 45s, the data drifts back into pieces (over ~5s);
+    // the next scroll, tap, key or mouse move pulls it together again (~0.8s).
+    const IDLE_MS = 45_000;
+    let raf = 0;
+    let last = 0;
+    let scatter = 0;
+    let target = 0;
+    let idle = 0;
+    let woke = 0;
+    const scrollP = () => Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.55)));
+    const frame = (now: number) => {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+      last = now;
+      scatter = target > scatter ? Math.min(target, scatter + dt * 0.2) : Math.max(target, scatter - dt * 1.25);
+      apply(scrollP() * (1 - ease(scatter)));
+      raf = scatter !== target ? requestAnimationFrame(frame) : 0;
+      if (!raf) last = 0;
     };
-    const onScroll = () => (raf ||= requestAnimationFrame(tick));
-    tick();
+    const kick = () => (raf ||= requestAnimationFrame(frame));
+    const arm = () => {
+      clearTimeout(idle);
+      idle = window.setTimeout(() => {
+        // Only worth doing while the hero is on screen and the tab is visible.
+        if (document.hidden || window.scrollY > window.innerHeight * 0.8) return arm();
+        target = 1;
+        kick();
+      }, IDLE_MS);
+    };
+    const wake = () => {
+      const now = performance.now();
+      if (target === 0 && now - woke < 1000) return; // pointer moves fire often; re-arm at most once a second
+      woke = now;
+      if (target) {
+        target = 0;
+        kick();
+      }
+      arm();
+    };
+    const onScroll = () => {
+      wake();
+      kick();
+    };
+    const events = ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"] as const;
+
+    kick();
+    arm();
     window.addEventListener("scroll", onScroll, { passive: true });
+    events.forEach((ev) => window.addEventListener(ev, wake, { passive: true }));
     return () => {
       cancelAnimationFrame(raf);
+      clearTimeout(idle);
       window.removeEventListener("scroll", onScroll);
+      events.forEach((ev) => window.removeEventListener(ev, wake));
     };
   }, []);
 

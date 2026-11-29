@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "film": "node scripts/render-film.cjs"
+    "film": "node scripts/render-film.cjs",
+    "test:contact": "node scripts/test-contact.mjs"
   },
   "dependencies": {
     "next": "^16.3.5",

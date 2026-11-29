@@ -33,7 +33,7 @@ export function Footer() {
       </div>
       <div className="container footer-base">
         <span>© 2026 Mosaic Labs</span>
-        <span className="footer-hint">There is one more thing on this site. Try typing “mosaic”.</span>
+        <span className="footer-hint">There is one more thing on this site. Type “mosaic”, or long-press the logo.</span>
       </div>
     </footer>
   );

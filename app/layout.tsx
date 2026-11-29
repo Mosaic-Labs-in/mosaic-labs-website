@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, JetBrains_Mono, Shippori_Mincho } from "next/font/google";
 import { ConsultationProvider } from "@/components/Consultation";
+import { EasterEggs } from "@/components/EasterEggs";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { SiteEffects } from "@/components/SiteEffects";
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </ConsultationProvider>
 
         <SiteEffects />
+        <EasterEggs />
       </body>
     </html>
   );

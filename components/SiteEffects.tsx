@@ -10,7 +10,7 @@ import { useEffect } from "react";
  *  [data-parallax="k"]  drifts k * distance-from-centre, clamped to +-36px, wide screens only
  *  [data-magnetic]      leans toward a fine pointer, springs back on leave
  *  [data-cursor="Play"] the cursor ring grows into a labelled pill
- * Easter eggs: type "mosaic" for the grid x-ray (Esc to leave); click the logo five times.
+ * Easter eggs live in EasterEggs.tsx.
  */
 export function SiteEffects() {
   const pathname = usePathname();
@@ -130,45 +130,6 @@ export function SiteEffects() {
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
       ring.remove();
-    };
-  }, []);
-
-  // Easter eggs + a note for whoever opens the console.
-  useEffect(() => {
-    console.log(
-      "%cMosaic Labs%c\nWhere data finds structure. Built in Ahmedabad.\nCurious how it is made? Type “mosaic” on the page.",
-      "font: 600 16px serif; color: #4d111c",
-      "font: 12px sans-serif; color: #4e5562",
-    );
-
-    let typed = "";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") document.documentElement.classList.remove("x-ray");
-      if (e.target instanceof HTMLElement && e.target.closest("input, textarea")) return;
-      typed = (typed + e.key.toLowerCase()).slice(-6);
-      if (typed === "mosaic") document.documentElement.classList.toggle("x-ray");
-    };
-
-    let clicks = 0, timer = 0;
-    const onClick = (e: MouseEvent) => {
-      const brand = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-brand]") : null;
-      if (!brand) return;
-      clicks++;
-      clearTimeout(timer);
-      timer = window.setTimeout(() => (clicks = 0), 900);
-      if (clicks < 5) return;
-      e.preventDefault();
-      clicks = 0;
-      brand.classList.remove("is-scattered");
-      void brand.offsetWidth; // restart the animation
-      brand.classList.add("is-scattered");
-    };
-
-    window.addEventListener("keydown", onKey);
-    document.addEventListener("click", onClick, true);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.removeEventListener("click", onClick, true);
     };
   }, []);
 

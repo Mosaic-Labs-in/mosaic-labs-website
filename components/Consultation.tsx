@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { composeEmail, parseContact, type Contact } from "@/lib/contact";
 
 const OpenConsultation = createContext<() => void>(() => {});
 
@@ -39,7 +40,10 @@ export function ConsultButton({
 /** Holds the conversation sheet; any ConsultButton below it opens the sheet. */
 export function ConsultationProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "fallback">("idle");
+  const [error, setError] = useState("");
+  const [draft, setDraft] = useState<Contact | null>(null);
+  const [copied, setCopied] = useState(false);
   const firstField = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -54,25 +58,33 @@ export function ConsultationProvider({ children }: { children: ReactNode }) {
     };
   }, [open]);
 
-  // No backend: hand the message to the visitor's mail app, so nothing is ever silently dropped.
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  // Send through /api/contact. If that is not possible, keep the message and offer other ways to send it.
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const subject = `Data problem: ${f.get("domain")}`;
-    const body = [
-      `Name: ${f.get("name")}`,
-      `Organisation: ${f.get("org") || "-"}`,
-      `Domain: ${f.get("domain")}`,
-      `Preferred format: ${f.get("format")}`,
-      "",
-      `${f.get("problem")}`,
-    ].join("\n");
-    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setSent(true);
+    const fields = Object.fromEntries(new FormData(e.currentTarget));
+    const parsed = parseContact(fields);
+    if (!parsed.ok) return setError(parsed.error);
+    setError("");
+    setDraft(parsed.data);
+    setStatus("sending");
+    const res = await fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(fields),
+    }).catch(() => null);
+    if (res?.ok) return setStatus("sent");
+    if (res?.status === 400) {
+      setError((await res.json().catch(() => ({}))).error ?? "Please check the form.");
+      return setStatus("idle");
+    }
+    setStatus("fallback");
   };
 
+  const mail = draft ? composeEmail(draft) : null;
+  const q = mail ? `su=${encodeURIComponent(mail.subject)}&body=${encodeURIComponent(mail.text)}` : "";
+
   return (
-    <OpenConsultation.Provider value={() => (setSent(false), setOpen(true))}>
+    <OpenConsultation.Provider value={() => (setStatus((st) => (st === "sending" ? st : "idle")), setCopied(false), setOpen(true))}>
       {children}
 
       <div
@@ -91,12 +103,33 @@ export function ConsultationProvider({ children }: { children: ReactNode }) {
           </h2>
           <p className="sheet-desc">Tell us what you are trying to decide or build. We reply with how we would build the data for it, and what it would cost.</p>
 
-          {sent ? (
+          {status === "sent" && draft ? (
             <div className="sheet-sent" role="status">
-              <p>Your mail app should now be open with the message written. Send it from there and we will reply to you directly.</p>
-              <p>
-                Nothing opened? Write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
-              </p>
+              <p className="sheet-sent-title">Sent. Thank you, {draft.name.split(" ")[0]}.</p>
+              <p>Your message is with us. We will reply to {draft.email}.</p>
+              <button type="button" className="btn btn-ghost" onClick={() => setOpen(false)}>
+                Close
+              </button>
+            </div>
+          ) : status === "fallback" && mail ? (
+            <div className="sheet-sent" role="status">
+              <p className="sheet-sent-title">We could not send it from here.</p>
+              <p>Your message is ready. Send it to {EMAIL} one of these ways:</p>
+              <div className="sheet-ways">
+                <a className="btn btn-solid" target="_blank" rel="noopener" href={`https://mail.google.com/mail/?view=cm&fs=1&to=${EMAIL}&${q}`}>
+                  Open in Gmail
+                </a>
+                <a className="btn btn-ghost" href={`mailto:${EMAIL}?subject=${encodeURIComponent(mail.subject)}&body=${encodeURIComponent(mail.text)}`}>
+                  Open mail app
+                </a>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => navigator.clipboard.writeText(`To: ${EMAIL}\nSubject: ${mail.subject}\n\n${mail.text}`).then(() => setCopied(true))}
+                >
+                  {copied ? "Copied" : "Copy message"}
+                </button>
+              </div>
             </div>
           ) : (
             <form className="form" onSubmit={submit}>
@@ -106,10 +139,16 @@ export function ConsultationProvider({ children }: { children: ReactNode }) {
                   <input ref={firstField} name="name" type="text" className="field-input" autoComplete="name" required />
                 </label>
                 <label className="field">
-                  <span className="field-label">Organisation (optional)</span>
-                  <input name="org" type="text" className="field-input" autoComplete="organization" />
+                  <span className="field-label">Your email</span>
+                  <input name="email" type="email" className="field-input" autoComplete="email" required />
                 </label>
               </div>
+
+              <label className="field">
+                <span className="field-label">Organisation (optional)</span>
+                <input name="org" type="text" className="field-input" autoComplete="organization" />
+              </label>
+              <input name="website" type="text" className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
               <fieldset className="field">
                 <legend className="field-label">Domain</legend>
@@ -146,10 +185,15 @@ export function ConsultationProvider({ children }: { children: ReactNode }) {
                 </div>
               </fieldset>
 
-              <button type="submit" className="btn btn-solid btn-block">
-                Write the email
+              {error && (
+                <p className="form-error" role="alert">
+                  {error}
+                </p>
+              )}
+              <button type="submit" className="btn btn-solid btn-block" disabled={status === "sending"}>
+                {status === "sending" ? "Sending…" : "Send"}
               </button>
-              <p className="form-note">Opens your mail app with this message filled in.</p>
+              <p className="form-note">Goes straight to {EMAIL}. We reply to the address you give.</p>
             </form>
           )}
         </div>
