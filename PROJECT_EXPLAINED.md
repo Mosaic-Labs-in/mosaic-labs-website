@@ -27,7 +27,8 @@ app/layout.tsx  (fonts, Header, Footer, ConsultationProvider, SiteEffects)
           ├─ HeroMosaic   (client) scroll → tile transforms
           ├─ Specimen     (client) IntersectionObserver → active step → record view
           ├─ VideoPlayer  (client) poster + play button, then native controls (story film, DocPrep film)
-          ├─ ProductCard  (server) DocPrep on its dark stage; home + /products
+          ├─ ProductCards (server) every product in PRODUCTS on its dark stage; home + /products
+          ├─ EpisodePlayer (client) four audio episodes, full mix or voices only, on /products/audio-stories
           ├─ Compare      (client) before/after slider on /products/docprep
           ├─ Glyphs       (server) SVG domain glyphs + AMC route map
           └─ Blocks/Closing (server) PageHero, Points, Closing CTA
@@ -140,9 +141,18 @@ Car launches follow a fixed order: the unveil on a dark stage, the hero film, th
 6. **Before/after:** a slider across a synthetic passport and ID card.
 7. **Why it matters:** six bullets.
 8. **Spec sheet:** ten rows.
-9. **Benefits realised:** six measured figures on the dark stage, with three footnotes.
+9. **Benefits realised:** six measured figures on the dark stage.
 
-Every figure comes from the product repository's `reports/dev_scorecard.md`, `reports/locked/` and `docs/REPORT.md`. The fine print states the test sets, the held-out score (37.8 against 10.4), and that both safety targets are not met yet, matching what the film itself says. The client's name is deliberately absent everywhere.
+Every figure comes from the product repository's `reports/dev_scorecard.md`, `reports/locked/` and `docs/REPORT.md`. The page no longer carries footnotes (removed on request); the product card keeps one line naming the development test set. The film still states the held-out score and that the safety targets are not met yet. The client's name is deliberately absent everywhere.
+
+## 4c. Audio Stories, the second product
+`/products/audio-stories` refines the earlier one-client pitch site into a product page in the same launch order as DocPrep, minus the film. The pitch's team bios, demo-licensing note, personal contact card and client name are left out; the call to action is the site's own contact sheet.
+1. **Unveil:** name, tagline, and the episode player in place of a film. Four episodes (English thriller, Hindi mystery, Hindi romance micro-drama, English kids' bedtime). One `<audio>` element; the *Voices only* switch swaps to the dry voice track at the same timestamp, so a listener hears what the sound design adds. Files load only on play (`preload="none"`).
+2. **Figures:** 72 h free pilot, 30 min of finished audio a day, 2 languages.
+3. **Client problem** and **solution** (26–27 words each); six stations shown as the same exploded view, grouped Write → Perform → Finish.
+4. **Why it matters** (six bullets), **spec sheet** (ten rows), **benefits realised** (six figures), **rate card** (five packages, prices excluding GST).
+
+Products live in `PRODUCTS` in `lib/products.ts`; adding a product is one entry there plus its page. A product without a screenshot gets a fixed SVG waveform on its card.
 
 ## 5. Tech stack and why
 | Choice | Why | Alternative rejected |
@@ -162,10 +172,11 @@ Every figure comes from the product repository's `reports/dev_scorecard.md`, `re
 - `components/HeroMosaic.tsx`: scroll-assembled logo
 - `components/Specimen.tsx`: the method chapter (one bill, four steps)
 - `components/VideoPlayer.tsx`: poster, play button, then native controls
-- `components/ProductCard.tsx`, `Compare.tsx`: product card and before/after slider
-- `app/products/page.tsx`, `app/products/docprep/page.tsx`: products list and the DocPrep launch page
-- `lib/products.ts`: DocPrep headline figures and their footnotes (single source for card and page)
+- `components/ProductCard.tsx`, `Compare.tsx`, `EpisodePlayer.tsx`: product cards, before/after slider, audio episode player
+- `app/products/page.tsx`, `app/products/docprep/page.tsx`, `app/products/audio-stories/page.tsx`: products list and the two launch pages
+- `lib/products.ts`: `PRODUCTS` (card data for each product), DocPrep figures and their source notes
 - `public/products/docprep/`: DocPrep film (H.264, 2:34, 10 MB), poster, before/after images
+- `public/products/audio-stories/`: four episodes, each as full mix and voices-only MP3 (about 10 MB in all)
 - `components/FilmStage.tsx`: live canvas player plus the render hook
 - `components/SiteEffects.tsx`: reveal, stagger, parallax, magnetic, context cursor
 - `components/EasterEggs.tsx`: x-ray (type "mosaic" or long-press the logo), page-as-JSON (type "json" or the x-ray bar), logo scatter

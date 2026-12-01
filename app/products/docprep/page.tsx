@@ -4,7 +4,7 @@ import { Closing } from "@/components/Closing";
 import { Compare } from "@/components/Compare";
 import { ConsultButton } from "@/components/Consultation";
 import { VideoPlayer } from "@/components/VideoPlayer";
-import { DOCPREP, DOCPREP_NOTES } from "@/lib/products";
+import { DOCPREP } from "@/lib/products";
 
 export const metadata: Metadata = {
   title: "DocPrep | Mosaic Labs",
@@ -42,12 +42,12 @@ const SPECS: [string, string][] = [
 ];
 
 const RESULTS = [
-  { value: "74.2", unit: "/ 100", vs: "Plain OCR: 10.4", label: "Overall score on development documents", note: 1 },
-  { value: "37.8", unit: "/ 100", vs: "Plain OCR: 10.4", label: "On real documents it never trained on", note: 2 },
-  { value: "1,316", unit: "of 1,820", label: "Label-value pairs extracted correctly", note: 1 },
-  { value: "4,154", unit: "of 4,617", label: "Values traced to their exact box on the page", note: "1, 3" },
-  { value: "98.5", unit: "/ 100", label: "Score on clean digital financial statements", note: 1 },
-  { value: "2.95", unit: "s / page", label: "Processing time on an RTX 3050 laptop GPU", note: 1 },
+  { value: "74.2", unit: "/ 100", vs: "Plain OCR: 10.4", label: "Overall score on development documents" },
+  { value: "37.8", unit: "/ 100", vs: "Plain OCR: 10.4", label: "On real documents it never trained on" },
+  { value: "1,316", unit: "of 1,820", label: "Label-value pairs extracted correctly" },
+  { value: "4,154", unit: "of 4,617", label: "Values traced to their exact box on the page" },
+  { value: "98.5", unit: "/ 100", label: "Score on clean digital financial statements" },
+  { value: "2.95", unit: "s / page", label: "Processing time on an RTX 3050 laptop GPU" },
 ];
 
 export default function DocPrepPage() {
@@ -80,10 +80,7 @@ export default function DocPrepPage() {
             {DOCPREP.figures.map((f) => (
               <div key={f.label}>
                 <dt>{f.label}</dt>
-                <dd>
-                  {f.value}
-                  <sup>{f.note}</sup>
-                </dd>
+                <dd>{f.value}</dd>
               </div>
             ))}
           </dl>
@@ -208,7 +205,7 @@ export default function DocPrepPage() {
         </div>
       </section>
 
-      {/* Benefits realised, with the fine print a launch always carries */}
+      {/* Benefits realised */}
       <section className="section night" aria-labelledby="results-title">
         <div className="container">
           <div className="section-head" data-reveal>
@@ -223,18 +220,12 @@ export default function DocPrepPage() {
                 <p className="result-value">
                   {r.value}
                   <span className="result-unit">{r.unit}</span>
-                  <sup>{r.note}</sup>
                 </p>
                 <p className="result-label">{r.label}</p>
                 {r.vs && <p className="result-vs">{r.vs}</p>}
               </li>
             ))}
           </ul>
-          <ol className="footnotes">
-            {DOCPREP_NOTES.map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ol>
         </div>
       </section>
 

@@ -4,7 +4,7 @@ import { ConsultButton } from "@/components/Consultation";
 import { DomainGlyph, RouteMap } from "@/components/Glyphs";
 import { HeroMosaic } from "@/components/HeroMosaic";
 import { Specimen } from "@/components/Specimen";
-import { ProductCard } from "@/components/ProductCard";
+import { ProductCards } from "@/components/ProductCard";
 import { VideoPlayer } from "@/components/VideoPlayer";
 
 const PIECES = [
@@ -31,7 +31,7 @@ const DOMAINS = [
   {
     kind: "voice",
     name: "Voice AI",
-    body: "Speech collected and structured for training and evaluating voice systems, across Hindi, Indian English and Gujarati.",
+    body: "Speech collected and structured for training and evaluating voice systems, across Hindi, Indian English and Gujarati. Audio Stories, our product, turns scripts into voiced audio dramas.",
     href: "/voice-data",
   },
   {
@@ -182,7 +182,7 @@ export default function HomePage() {
             </h2>
             <p className="lede">When a step in our pipeline proves itself, we turn it into something you can use directly.</p>
           </div>
-          <ProductCard />
+          <ProductCards />
         </div>
       </section>
 

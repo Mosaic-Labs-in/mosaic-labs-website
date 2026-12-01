@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/Blocks";
 import { Closing } from "@/components/Closing";
-import { ProductCard } from "@/components/ProductCard";
+import { ProductCards } from "@/components/ProductCard";
 
 export const metadata: Metadata = {
   title: "Our products | Mosaic Labs",
-  description: "Software built from our data work. DocPrep turns messy business documents into structured, traceable data.",
+  description: "Products built from our data work. DocPrep turns messy documents into structured, traceable data; Audio Stories produces AI-voiced audio dramas in Hindi and English.",
 };
 
 export default function ProductsPage() {
@@ -17,12 +17,12 @@ export default function ProductsPage() {
 
       <section className="section">
         <div className="container">
-          <ProductCard />
+          <ProductCards />
         </div>
       </section>
 
-      <Closing title="Have a document problem?">
-        Send us a few sample pages. We will show you what DocPrep reads, and what it flags.
+      <Closing title="Have a problem one of these solves?">
+        Send us a few sample pages or one script. We will show you the result before you commit to anything.
       </Closing>
     </>
   );
