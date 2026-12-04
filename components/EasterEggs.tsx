@@ -31,7 +31,7 @@ export function EasterEggs() {
     console.log(
       "%cMosaic Labs%c\nWhere data finds structure. Built in Ahmedabad.\nTry typing “mosaic” or “json” on the page.",
       "font: 600 16px serif; color: #4d111c",
-      "font: 12px sans-serif; color: #4e5562",
+      "font: 12px sans-serif; color: #5a564e",
     );
 
     let typed = "";

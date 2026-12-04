@@ -1,17 +1,16 @@
 /**
- * Canvas/film colours. Mirrors the CSS tokens in app/globals.css.
- * Burgundy, amber and parchment are the brand colours, unchanged. White and charcoal
- * are re-shaded toward 222deg (amber's complement) so the page reads cool and the accents warm.
+ * Canvas/film colours. Mirrors the CSS tokens in app/globals.css: the original site's warm
+ * white, parchment and charcoal, with burgundy and amber as accents.
  */
 export const C = {
   burgundy: "#4d111c",
   amber: "#ffb502",
   parchment: "#e5ded2",
-  mist: "#f1f3f6",
+  mist: "#f7f5f0",
   paper: "#ffffff",
-  ink: "#22252b",
-  slate: "#4e5562",
-  muted: "#646b79",
-  rule: "#dce0e7",
-  night: "#1a1d22",
+  ink: "#272727",
+  slate: "#5a564e",
+  muted: "#6b665c",
+  rule: "#e5ded2",
+  night: "#272727",
 } as const;

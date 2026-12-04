@@ -56,7 +56,7 @@ export function drawFilm(ctx: CanvasRenderingContext2D, t: number, S: number, fo
   ctx.fillStyle = mixHex(C.night, C.mist, day);
   ctx.fillRect(0, 0, S, S);
   const ink = mixHex(C.mist, C.ink, day);
-  const sub = mixHex("#9aa1ae", C.slate, day);
+  const sub = mixHex("#b8b2a5", C.slate, day);
 
   const kLogo = (S * 0.36) / LOGO_VB.w;
   const logoX = S / 2, logoY = S * 0.4;
@@ -71,7 +71,7 @@ export function drawFilm(ctx: CanvasRenderingContext2D, t: number, S: number, fo
     let x = sx + drift, y = sy + Math.cos(t * 0.4 + i) * S * 0.01;
     let rot = (rand(i, 3) - 0.5) * 1.1 + Math.sin(t * 0.3 + i) * 0.05;
     let k = kLogo * 0.8;
-    let fill: string = C.slate, fillA = 0.0, strokeA = 0.55, stroke: string = "#9aa1ae";
+    let fill: string = C.slate, fillA = 0.0, strokeA = 0.55, stroke: string = "#b8b2a5";
 
     if (i === PROBLEM) {
       stroke = C.amber;
@@ -145,7 +145,7 @@ export function drawFilm(ctx: CanvasRenderingContext2D, t: number, S: number, fo
     if (la > 0 || lb > 0) {
       ctx.font = `500 ${Math.round(S * 0.019)}px ${fonts.mono}`;
       ctx.textAlign = "center";
-      ctx.fillStyle = la > 0 ? mixHex("#9aa1ae", "#9aa1ae", 0, la) : mixHex(C.burgundy, C.burgundy, 0, lb);
+      ctx.fillStyle = la > 0 ? mixHex("#b8b2a5", "#b8b2a5", 0, la) : mixHex(C.burgundy, C.burgundy, 0, lb);
       ctx.fillText(lb > 0 ? `${LABELS[i]} ✓` : LABELS[i], x, y + S * 0.085);
     }
   });
@@ -153,7 +153,7 @@ export function drawFilm(ctx: CanvasRenderingContext2D, t: number, S: number, fo
   // Clean: specks of noise that fade away.
   const noise = 1 - smooth((t - 25.4) / 2.2);
   if (t > 8 && noise > 0) {
-    ctx.fillStyle = mixHex("#9aa1ae", "#9aa1ae", 0, 0.5 * noise * smooth((t - 8) / 2));
+    ctx.fillStyle = mixHex("#b8b2a5", "#b8b2a5", 0, 0.5 * noise * smooth((t - 8) / 2));
     for (let i = 0; i < 70; i++) {
       const r = S * 0.0035 * (0.5 + rand(i, 7));
       ctx.beginPath();

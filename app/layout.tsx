@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
-import localFont from "next/font/local";
+import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { ConsultationProvider } from "@/components/Consultation";
 import { EasterEggs } from "@/components/EasterEggs";
 import { Footer } from "@/components/Footer";
@@ -8,18 +7,9 @@ import { Header } from "@/components/Header";
 import { SiteEffects } from "@/components/SiteEffects";
 import "./globals.css";
 
-// Shippori Mincho (SIL OFL) is a Japanese face Google ships as ~120 unicode-range files per weight.
-// These are its Latin glyphs merged and subset into one 13 KB file per weight (fontTools).
-const display = localFont({
-  src: [
-    { path: "./fonts/shippori-500.woff2", weight: "500" },
-    { path: "./fonts/shippori-600.woff2", weight: "600" },
-    { path: "./fonts/shippori-700.woff2", weight: "700" },
-  ],
-  variable: "--font-display",
-  adjustFontFallback: "Times New Roman",
-});
-const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-sans" });
+// The original site's type: Plus Jakarta Sans for headings, Inter for text.
+const display = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display" });
+const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
@@ -32,7 +22,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f1f3f6",
+  themeColor: "#f7f5f0",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -41,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {/* Without JS nothing would ever reveal. */}
         <noscript>
-          <style>{`[data-reveal],[data-stagger]>*{opacity:1 !important;transform:none !important}`}</style>
+          <style>{`[data-reveal],[data-stagger]>*{opacity:1 !important;transform:none !important}.journey-track{height:auto !important}.journey-stage{position:relative !important}`}</style>
         </noscript>
         <a className="skip-link" href="#main">
           Skip to content

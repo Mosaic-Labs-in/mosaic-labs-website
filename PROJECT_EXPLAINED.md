@@ -4,10 +4,10 @@
 A mobile-first marketing site for Mosaic Labs, a data-as-a-service company in Ahmedabad. It tells the company's story in chapters, from scattered information to structured data, and ends with a 64-second film drawn entirely in code.
 
 ## 2. Simple explanation
-Picture a jigsaw puzzle tipped out on a table. When you arrive, the nine tiles of the Mosaic logo are scattered, one of them amber. That amber tile stands for *your* problem. As you scroll, the tiles slide into place and become the logo. The rest of the site explains how that happens:
+Picture a jigsaw puzzle tipped out on a table. The hero shows everything Mosaic Labs does, on any kind of data, as you scroll. Six raw items land as a messy pile: a speech clip, a drone photo, a scanned form, a support chat, a meter log and street video (collect). They straighten and clean up: noise removed, a duplicate photo stamped and dropped, the form de-skewed, a phone number masked, a gap in the meter log filled and flagged (preprocess). Each gets its annotation: speakers and a transcript, a box round a pothole, form fields, the chat's intent, a spike, a tracked person (label). A panel grows out of the chat card: a person compares two LLM answers, flags the one that made up a detail, picks the other and rates it (human feedback). Finally every card shrinks into a row of `your_dataset/`, with a datasheet, consent records, a QA report and output formats (deliver). The last frame links to each service below. The rest of the site explains each part:
 
-1. **Pieces:** what real-world information looks like (scans, photos, voice notes).
-2. **One record, four steps:** a single electricity bill is acquired, cleaned, structured and delivered, shown on screen as you scroll.
+1. **What we provide:** the five services (collection, annotation and labelling, preprocessing, human feedback for LLMs, custom real-world datasets), each with what you get and when you need it.
+2. **One record, end to end:** an example: a single electricity bill is acquired, cleaned, structured and delivered, shown on screen as you scroll.
 3. **The promise (dark room):** every number is digit-perfect or flagged, never guessed.
 4. **Four domains:** energy, voice AI, visual data and document scanning.
 5. **Our products:** DocPrep, presented like a new car model.
@@ -24,7 +24,7 @@ Pressing "Bring us a problem" opens a short form. Pressing Send delivers it stra
 app/layout.tsx  (fonts, Header, Footer, ConsultationProvider, SiteEffects)
  └─ app/template.tsx  <ViewTransition>  → page cross-fade on every route change
      └─ app/<route>/page.tsx  (server components; static HTML at build)
-          ├─ HeroMosaic   (client) scroll → tile transforms
+          ├─ HeroJourney  (client) scroll progress → frame(p): raw data → dataset, all five services
           ├─ Specimen     (client) IntersectionObserver → active step → record view
           ├─ VideoPlayer  (client) poster + play button, then native controls (story film, DocPrep film)
           ├─ ProductCards (server) every product in PRODUCTS on its dark stage; home + /products
@@ -38,15 +38,17 @@ lib/film.ts  drawFilm(ctx, t, size, fonts)  ← pure; used live at /film and by 
 ```
 
 ### One interaction traced: scrolling the hero
-1. `app/page.tsx` renders `<HeroMosaic/>`. On the server, `pose(i, 0)` in `components/HeroMosaic.tsx` writes each tile's scattered transform inline, so the first paint is already correct.
-2. On the client, a passive `scroll` listener schedules one `requestAnimationFrame`. Inside it, `p = scrollY / (0.55 × viewport height)` is clamped to 0..1.
-3. `pose(i, p)` eases `p` (cubic in-out). It then interpolates translate, rotate, scale and fill-opacity for each tile and writes them to `style.transform`. The amber "problem" tile starts 15% later than the others, so it lands last.
-4. Once `p > 0.97`, the `is-whole` class is added. In CSS, the amber tile turns burgundy and the outlines fade, so the finished logo is exactly the brand mark.
-5. **Idle scatter:** after 45 seconds with no scroll, tap, key or mouse move, and only while the hero is on screen, the tiles drift back apart over about 5 seconds. The next interaction pulls them together in about 0.8 seconds.
-6. Under `prefers-reduced-motion`, `apply(1)` runs once and nothing moves.
+1. `app/page.tsx` wraps the hero copy in `<HeroJourney>`. The copy sits in one column (sticky on desktop); the story sits in a tall track (250svh on phones, 320svh on desktop) with a sticky stage inside it, so the stage stays pinned while the track scrolls past.
+2. A passive `scroll` listener schedules one `requestAnimationFrame`. Inside it, progress `p` = how far the track has moved past the stage's sticky top, divided by the scrollable run, clamped to 0..1. Nothing is drawn while the track is off screen.
+3. `frame(p)` in `components/HeroJourney.tsx` is a pure function: from `p` it returns every value on screen. Six cards live in a 2 × 3 grid on a 400 × 500 stage. Each card has a pile pose (offset and turn) and a thumbnail pose (a row of the final dataset); `p` moves it between them. Inside each card, parts are tagged in the markup: `data-raw` (fades as cleaning runs), `data-clean` (appears) and `data-label` (the annotations, staggered per card). The feedback panel scales up out of the chat card.
+4. `paint(p)` writes those values as SVG attributes and inline opacity (about 70 nodes, found once on mount). The caption and the step bar are React state, updated only when their index changes.
+5. Story beats, by `p`: 0 the pile · 0.2 preprocess (waveform de-noised, blur and skew to zero, duplicate dropped, phone number masked, gap flagged) · 0.38 labels appear card by card · 0.56 the LLM feedback panel (answer A flagged as made up, B preferred, four stars, second review) · 0.8 the cards shrink into `your_dataset/` rows · 0.91 output formats · 0.95 links to the five services.
+6. The step bar (Collect, Preprocess, Label, Feedback, Deliver) scrolls smoothly to that part of the story. "Skip to services" jumps past it.
+7. Accessibility: the SVG is labelled by a screen-reader-only list of all five captions; under `prefers-reduced-motion` the track is not pinned and the finished frame is drawn, and the steps redraw their frame instantly instead of scrolling. Without JavaScript a `<noscript>` rule unpins it and the opening pile shows.
+8. Why no rupee sign in the hero: "₹" sits outside Inter's Latin subset, so drawing it loads an extra 84 KB font file. The speech card says "Teen hazaar" instead.
 
 ### Film pipeline
-`lib/film.ts:drawFilm` is a pure function of time `t` (0–64s). `components/FilmStage.tsx` runs it live at `/film`. With `?render` added, it exposes `window.__film.frame(t)` instead. `scripts/render-film.cjs` opens that page in headless Chromium, grabs 1,920 frames (30 fps) as JPEG, speaks the 12 narration lines in `scripts/film-narration.json` with Piper (a local text-to-speech voice, the same one as the DocPrep film), and has ffmpeg place each line at its start time. The result is `public/story/mosaic-story.mp4` (H.264 + AAC, 2 MB). The script refuses to finish if a spoken line would overrun its scene. It also writes and `poster.jpg` (the opening frame at 4.6s, so the poster never gives away the ending). Because each frame is drawn at its exact timestamp, no frames are ever dropped.
+`lib/film.ts:drawFilm` is a pure function of time `t` (0–64s). `components/FilmStage.tsx` runs it live at `/film`. With `?render` added, it exposes `window.__film.frame(t)` instead. `scripts/render-film.cjs` opens that page in headless Chromium, grabs 1,920 frames (30 fps) as JPEG, speaks the 12 narration lines in `scripts/film-narration.json` with Kokoro-82M (open-source, Apache 2.0; voice `af_heart`, a warm, conversational female voice) through `scripts/tts-kokoro.py`, and has ffmpeg place each line at its start time. The result is `public/story/mosaic-story.mp4` (H.264 + AAC, 2 MB). The script refuses to finish if a spoken line would overrun its scene. It also writes and `poster.jpg` (the opening frame at 4.6s, so the poster never gives away the ending). Because each frame is drawn at its exact timestamp, no frames are ever dropped.
 
 ### State
 There is no database. The only server code is `app/api/contact/route.ts`. State lives in a few places:
@@ -57,37 +59,38 @@ There is no database. The only server code is `app/api/contact/route.ts`. State 
 
 ## 4. Design system and the brief
 
-### Colour: cool page, warm accent (colour-wheel derivation)
-Burgundy `#4d111c`, amber `#ffb502` and parchment `#e5ded2` are unchanged. Amber sits at about 43° on the colour wheel, and its complement is about 222°. White and charcoal were re-shaded toward 222° to give mist `#f1f3f6` and ink `#22252b`, so the neutrals recede and the two warm accents carry all the emphasis. Burgundy and amber are near-analogous warm partners.
+### Colour: warm page, as in the original site
+The palette is the original site's (commit `e92b395`): white `#ffffff`, parchment `#e5ded2`, parchment-soft `#f7f5f0` as the page, charcoal `#272727` as ink, and burgundy `#4d111c` and amber `#ffb502` as accents. The greys come from the same file (`#5a564e`, `#cfc6b7`), so every neutral sits on parchment's hue (about 38°) and the whole page reads as one warm family. The old tertiary grey `#827d73` failed contrast for small text (3.9:1), so it is darkened to `#6b665c`.
 
-Parchment appears in exactly one place: the film's "warm room" (fukinsei, deliberate asymmetry). Amber is never used as text on light backgrounds. `--amber-ink #8a5d00` (5.8:1) is used for that instead.
+Parchment draws the hairline rules and the film's "warm room". Amber is never used as text on light backgrounds. `--amber-ink #8a5d00` (5.3:1) is used for that instead.
 
 Measured contrast:
 
 | Pair | Ratio |
 |---|---|
-| ink on mist | 13.8:1 |
-| slate on mist | 6.8:1 |
-| muted on mist | 4.8:1 |
+| ink on page | 13.7:1 |
+| slate on page | 6.7:1 |
+| muted on page | 5.2:1 |
 | white on burgundy | 14.9:1 |
-| amber on night | 9.6:1 |
+| amber on night | 8.4:1 |
 
 ### Type
-- **Shippori Mincho** (Japanese Mincho serif) is the voice: headlines.
-- **Instrument Sans** is the work: UI and body text.
-- **JetBrains Mono** is used only for real data values.
+The original site's faces:
+- **Plus Jakarta Sans** (600, tight tracking) for headlines.
+- **Inter** for UI and body text.
+- **JetBrains Mono** only for real data values.
 
-Fonts are loaded with `next/font`: self-hosted, no layout shift, no blocking `@import`. Shippori Mincho is a Japanese face that Google serves as ~120 files per weight; loading it from Google preloaded all of them (7.7 MB per page). `app/fonts/` holds its Latin glyphs merged and subset with fontTools into one 13 KB file per weight (the font is SIL OFL, which permits this). Measured on a phone viewport: home page 7.7 MB to 336 KB, stylesheet 100 KB to 10 KB gzipped.
+All three are loaded with `next/font/google`: self-hosted at build time, Latin subset only, no layout shift, no blocking `@import`. (The makeover's Japanese serif, Shippori Mincho, and its subset files in `app/fonts/` are gone.)
 
 ### Japanese principles → UI decisions
 | Principle | Applied as |
 |---|---|
 | Kanso (simplicity) | Navigation cut to 4 links + 1 action; 7 pipeline stages became 4; ~5.5k lines removed |
-| Fukinsei (asymmetry) | 5/7 and 7/5 grids, never 6/6; tilted "pieces"; one warm room among cool pages |
-| Shibui (quiet beauty) | Cool neutrals; amber covers under 5% of any screen; hairline rules instead of shadows |
+| Fukinsei (asymmetry) | 5/7 and 7/5 grids, never 6/6; the tilted opening pile; one dark room among light pages |
+| Shibui (quiet beauty) | Warm neutrals from parchment; amber covers under 5% of any screen; hairline rules instead of shadows |
 | Shizen (naturalness) | All motion eases out; spring returns on magnetic buttons; parallax clamped to ±36px |
 | Yugen (suggestion) | The logo is never shown whole at first: it assembles as you scroll, and in the film only at the end |
-| Datsuzoku (break routine) | Easter eggs: type "mosaic" or long-press the logo for a grid x-ray; type "json" to see the page as data; click the logo 5× to scatter it; tap the fallen tile on the 404; idle hero scatter; console note |
+| Datsuzoku (break routine) | Easter eggs: type "mosaic" or long-press the logo for a grid x-ray; type "json" to see the page as data; click the logo 5× to scatter it; tap the fallen tile on the 404; the hero is a story you scrub; console note |
 | Seijaku (stillness) | Section spacing up to 176px; reduced-motion users get a completely still site |
 
 ### Laws of UX (Yablonski, O'Reilly): where each one is applied
@@ -122,7 +125,7 @@ The book's core lessons, as applied here:
 The site follows these through the specimen record (you watch the data being made), the x-ray easter egg (it reveals the grid and rhythm), and the film published as live code at `/film`.
 
 ### Storytelling structure
-The home page follows Freytag's arc: exposition (hero) → conflict (pieces) → rising action (method) → climax (the promise) → falling action (domains, field) → resolution (film, logo whole) → call (closing). The client is the hero of the story and Mosaic is the guide. The film retells the same arc in 64 seconds.
+The home page follows Freytag's arc: exposition (hero: the whole service, on any data) → the offer (what we provide) → rising action (method, one example) → climax (the promise) → falling action (domains, field) → resolution (film, logo whole) → call (closing). The client is the hero of the story and Mosaic is the guide. The film retells the same arc in 64 seconds.
 
 ### Micro-motion: what was pruned and tuned
 - **Cursor:** the ring used to animate every frame forever. Now it stops when settled, the native cursor stays visible, and it hides over inputs.
@@ -133,7 +136,7 @@ The home page follows Freytag's arc: exposition (hero) → conflict (pieces) →
 
 ## 4b. DocPrep, launched like a car model
 Car launches follow a fixed order: the unveil on a dark stage, the hero film, three headline figures, the design story, the exploded view of the drivetrain, the spec sheet, and performance figures with fine print. `/products/docprep` follows the same order:
-1. **Unveil:** the name in giant Mincho, settling from wide tracking.
+1. **Unveil:** the name in giant type on the dark stage.
 2. **Hero film:** `docprep-film.mp4`, narrated, with captions burned in.
 3. **Headline figures:** 7× against plain OCR, 90% of values traced, 2.95 s per page.
 4. **The client problem:** 28 words.
@@ -154,6 +157,17 @@ Every figure comes from the product repository's `reports/dev_scorecard.md`, `re
 
 Products live in `PRODUCTS` in `lib/products.ts`; adding a product is one entry there plus its page. A product without a screenshot gets a fixed SVG waveform on its card.
 
+## 4d. Domain pages, written as outreach pitches
+`/domains/energy`, `/domains/voice-ai`, `/domains/visual-data` and `/domains/document-scanning` each stand alone, so one link can go in an outreach email. All four come from one template (`app/domains/[slug]/page.tsx`) and one data file (`lib/domains.ts`), in a fixed pitch order:
+1. Who it is for, the promise, the problem in one paragraph, and "Start with a sample".
+2. **The problem:** three pains the buyer already feels.
+3. **What we deliver:** a spec list (inputs, checks, traceability, outputs).
+4. **How we work:** four steps.
+5. **Proof:** only where it exists. Document scanning shows DocPrep's measured scores; voice AI links to Audio Stories. Energy and visual data have none yet, so they show none.
+6. **Who it is for**, then **How to start:** sample, then a pilot dataset, then a fixed quote.
+
+Each page sets Open Graph title and description, so the pitch shows in email and chat link previews. The old URLs `/solutions`, `/voice-data` and `/infrastructure-data` redirect permanently (`next.config.ts`), so links already sent keep working.
+
 ## 5. Tech stack and why
 | Choice | Why | Alternative rejected |
 |---|---|---|
@@ -169,7 +183,7 @@ Products live in `PRODUCTS` in `lib/products.ts`; adding a product is one entry 
 - `app/layout.tsx`: fonts, header/footer, skip link
 - `app/template.tsx`: page transitions
 - `app/page.tsx`: home story; the other `app/*/page.tsx` are subpages; `app/film/page.tsx` is the live film (noindex)
-- `components/HeroMosaic.tsx`: scroll-assembled logo
+- `components/HeroJourney.tsx`: the hero: raw data to a finished dataset through all five services, scrubbed by scroll
 - `components/Specimen.tsx`: the method chapter (one bill, four steps)
 - `components/VideoPlayer.tsx`: poster, play button, then native controls
 - `components/ProductCard.tsx`, `Compare.tsx`, `EpisodePlayer.tsx`: product cards, before/after slider, audio episode player
@@ -185,12 +199,13 @@ Products live in `PRODUCTS` in `lib/products.ts`; adding a product is one entry 
 - `components/Glyphs.tsx`: domain glyphs and the AMC route map
 - `components/Blocks.tsx`, `Closing.tsx`: shared page sections
 - `components/Consultation.tsx`: the "bring us the problem" sheet
-- `components/MiniCanvases.tsx`: the two domain-page hero canvases (recoloured)
+- `components/MiniCanvases.tsx`: hero canvases for the voice and visual pitch pages
+- `app/domains/page.tsx`, `app/domains/[slug]/page.tsx`, `lib/domains.ts`: domain index and the four outreach pitch pages
 - `lib/film.ts`: film script and renderer
 - `lib/palette.ts`: colour constants for canvas
 - `lib/nav.ts`: navigation items
 - `lib/logo.ts`: the logo paths (unchanged)
-- `scripts/render-film.cjs`: records the film
+- `scripts/render-film.cjs`, `scripts/tts-kokoro.py`: records the film and speaks its narration
 - `public/story/`: the rendered film and its poster
 
 ## 7. Run, test, deploy
@@ -217,12 +232,12 @@ Verification done on this branch:
 ## 9. Questions a developer will ask
 1. **Why draw the film in code instead of editing a video?** The film reuses the real logo paths and brand tokens, so it is always on-brand. It is 30 KB of code, and changing one line re-renders it. The same function gives a live version at `/film`.
 2. **How do frames stay in sync during render?** Each frame is computed for an exact `t = i / 30`, not captured in real time. Slow machines produce the same video, just more slowly.
-3. **Why a scroll listener and not CSS scroll-driven animations?** Scroll-timeline support is still uneven (Safari and Firefox gaps). One rAF-throttled listener writing 9 transforms is cheap and works everywhere.
+3. **Why a scroll listener and not CSS scroll-driven animations?** The story needs about 70 coordinated parts, a caption that follows them, and step links that jump to a point. One pure `frame(p)` gives all three from a single number, runs in every browser (scroll timelines are still missing in some), and costs about 70 attribute writes per frame.
 4. **Does the parallax hurt mobile performance?** It is disabled below 768px and under reduced motion, clamped to ±36px, rAF-throttled, and skips off-screen elements.
 5. **How are errors handled?** The pages are static. Client effects guard against missing nodes. Film font loading uses `allSettled`, so a missing fallback face cannot block rendering.
 6. **Where are secrets and auth?** One secret: `RESEND_API_KEY`, stored as a Vercel environment variable and read only by `app/api/contact/route.ts`. It never reaches the browser. There is no login.
-7. **How is accessibility covered?** Skip link, visible amber focus ring, 44px targets, `aria-current` in nav, `inert` on closed sheets, and Esc closes everything. All text is 4.8:1 or higher. Both films are narrated: every word of the story film is also on screen, and the DocPrep film has captions burned in.
-8. **Complexity of the core logic?** Hero: O(9) per frame. Film: O(tiles + 70 noise dots) per frame. Reveal: one IntersectionObserver for the whole page.
+7. **How is accessibility covered?** Skip link, visible amber focus ring, 44px targets, `aria-current` in nav, `inert` on closed sheets, and Esc closes everything. All text is 5.2:1 or higher. Both films are narrated: every word of the story film is also on screen, and the DocPrep film has captions burned in.
+8. **Complexity of the core logic?** Hero: O(70 nodes) per frame. Film: O(tiles + 70 noise dots) per frame. Reveal: one IntersectionObserver for the whole page.
 9. **Why is the native cursor still visible?** Hiding it costs usability (Jakob's law) and breaks for some assistive setups. The ring adds context ("Play", "Trace", "Open") without replacing the real pointer.
 10. **How does the contact form work?** The browser validates with `parseContact`, then POSTs JSON to `/api/contact`. The route validates again, rejects bodies over 20 KB and the honeypot, and calls Resend with the visitor as reply-to. A 400 shows the error inline; any other failure shows the Gmail / mail app / copy fallback with the message intact. `npm run test:contact` checks that invalid input is rejected.
 11. **What would you change with more time?** Add an MP4 source, a voiceover, real metrics in the field notes, and Playwright tests in CI for the menu, sheet and film.

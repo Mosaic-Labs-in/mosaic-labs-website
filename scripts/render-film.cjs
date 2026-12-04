@@ -3,13 +3,13 @@
  * public/story/mosaic-story.mp4 (H.264 + AAC, plays in every browser) and poster.jpg.
  * Frame-exact: each frame is drawn at its own timestamp, so the video never drops frames.
  * Narration lines and their time windows live in scripts/film-narration.json; each line is
- * spoken by Piper (a local text-to-speech model) and placed at its start time.
+ * spoken by Kokoro-82M (open-source, Apache 2.0, voice af_heart) and placed at its start time.
  *
  *   npm run build && npm start            # in one shell (port 3000)
  *   PLAYWRIGHT_CORE=/path/to/playwright-core FFMPEG=/path/to/ffmpeg \
- *   PIPER_VOICE=~/.cache/docprep-story/voice/en_US-ryan-high.onnx npm run film
+ *   KOKORO_MODEL=~/.cache/kokoro/kokoro-v1.0.onnx KOKORO_VOICES=~/.cache/kokoro/voices-v1.0.bin npm run film
  *
- * Needs playwright-core, an ffmpeg with libx264 and aac, and Piper (default: `uvx --from piper-tts piper`).
+ * Needs playwright-core, an ffmpeg with libx264 and aac, and uv (runs scripts/tts-kokoro.py).
  */
 const { spawn, execFileSync } = require("node:child_process");
 const fs = require("node:fs");
@@ -22,8 +22,8 @@ const URL = process.env.FILM_URL || "http://localhost:3000/film?render";
 const FPS = Number(process.env.FPS || 30);
 const OUT = path.join(__dirname, "..", "public", "story");
 const POSTER_AT = 4.6; // the opening: tiles in pieces, first line on screen. The ending stays a surprise.
-const VOICE = process.env.PIPER_VOICE;
-const PIPER = (process.env.PIPER || "uvx --from piper-tts piper").split(" ");
+const VOICE = process.env.KOKORO_VOICE || "af_heart"; // warm, conversational American English female
+const SPEED = process.env.KOKORO_SPEED || "1.0";
 
 /** Seconds of audio in a PCM WAV file. */
 function wavSeconds(file) {
@@ -32,13 +32,9 @@ function wavSeconds(file) {
 }
 
 function speak(tmp) {
-  if (!VOICE) throw new Error("set PIPER_VOICE to a Piper .onnx voice");
+  execFileSync("uvx", ["-q", "--from", "kokoro-onnx", "--with", "soundfile", "python", path.join(__dirname, "tts-kokoro.py"), path.join(__dirname, "film-narration.json"), tmp, VOICE, SPEED], { stdio: "inherit" });
   return LINES.map((l, i) => {
     const file = path.join(tmp, `${i}.wav`);
-    execFileSync(PIPER[0], [...PIPER.slice(1), "-m", VOICE, "-f", file, "--sentence-silence", "0.3"], {
-      input: l.text,
-      stdio: ["pipe", "ignore", "inherit"],
-    });
     const secs = wavSeconds(file);
     // A line that overruns its window would talk over the next scene.
     if (l.at + secs > l.until) throw new Error(`line ${i} is ${secs.toFixed(2)}s, window is ${(l.until - l.at).toFixed(1)}s: "${l.text}"`);

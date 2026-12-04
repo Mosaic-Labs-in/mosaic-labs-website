@@ -7,7 +7,6 @@ import { BrandMark } from "./BrandMark";
 import { NAV } from "@/lib/nav";
 import { ConsultButton } from "./Consultation";
 
-const DOMAIN_PAGES = new Set(["/voice-data", "/infrastructure-data"]);
 
 export function Header() {
   const pathname = usePathname();
@@ -45,7 +44,7 @@ export function Header() {
   }, []);
 
   const isActive = (href: string) =>
-    pathname === href || pathname.startsWith(`${href}/`) || (href === "/solutions" && DOMAIN_PAGES.has(pathname));
+    pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <>

@@ -2,19 +2,51 @@ import Link from "next/link";
 import { Closing } from "@/components/Closing";
 import { ConsultButton } from "@/components/Consultation";
 import { DomainGlyph, RouteMap } from "@/components/Glyphs";
-import { HeroMosaic } from "@/components/HeroMosaic";
+import { HeroJourney } from "@/components/HeroJourney";
 import { Specimen } from "@/components/Specimen";
 import { ProductCards } from "@/components/ProductCard";
 import { VideoPlayer } from "@/components/VideoPlayer";
 
-const PIECES = [
-  ["Scanned PDF", "Delivery note, page 3 of 41"],
-  ["Phone photo", "A form, shot at an angle"],
-  ["Voice note", "Hindi and English, mid-sentence"],
-  ["Meter export", "Eighteen months, three layouts"],
-  ["ID card", "Front and back, with glare"],
-  ["Field sheet", "Bin counts, written by hand"],
-] as const;
+// What we provide. Each id is a jump target from the hero's last frame.
+const SERVICES = [
+  {
+    id: "svc-collection",
+    title: "Data collection",
+    body: "Real-world data gathered to your spec, from people and places your users actually come from.",
+    list: ["Speech in Hindi, Indian English and Gujarati, dialects included", "Images, video and documents from the field", "Consent and source metadata recorded for every item"],
+    for: "When the data you need does not exist yet.",
+  },
+  {
+    id: "svc-annotation",
+    title: "Annotation and labelling",
+    body: "Your taxonomy, applied by trained annotators, with every batch sampled by a second reviewer.",
+    list: ["Boxes, polygons, masks and keypoints", "Transcripts, intents, entities and sentiment", "AI pre-labels checked and corrected"],
+    for: "When you have data but no ground truth.",
+  },
+  {
+    id: "svc-preprocessing",
+    title: "Data preprocessing",
+    body: "Messy files made clean, consistent and ready for a model or a spreadsheet.",
+    list: ["De-duplication, de-noising and normalisation", "Tables and fields extracted from scans with DocPrep", "Personal details masked; gaps flagged, never guessed"],
+    for: "When your data exists but nobody can use it.",
+  },
+  {
+    id: "svc-feedback",
+    title: "Human feedback for LLMs",
+    body: "People who read, compare and rate model answers, so you know where your model fails before users do.",
+    list: ["Preference pairs and rankings for fine-tuning", "Rubric scoring: faithfulness, safety, tone", "Evaluation and red-team sets in Indian languages"],
+    for: "When you are fine-tuning or testing an LLM.",
+  },
+  {
+    id: "svc-datasets",
+    title: "Custom real-world datasets",
+    body: "All of the above, end to end: a dataset built from real data for your exact problem, documented and delivered in your format.",
+    list: ["Built to your schema, volume and edge cases", "Datasheet, consent records and a QA report", "JSON, CSV, COCO, Parquet or your own schema"],
+    for: "When you want one team to own the data from field to file.",
+  },
+];
+
+const MODALITIES = ["Speech", "Images", "Video", "Documents", "Text", "Sensor and meter logs"];
 
 const LEDGER = [
   { value: "4,180 kWh", source: "bill_0412.pdf, page 1, line 14", ok: true },
@@ -27,24 +59,25 @@ const DOMAINS = [
     kind: "energy",
     name: "Energy",
     body: "Datasets built from consumption and operational data, for analytics and efficiency work.",
+    href: "/domains/energy",
   },
   {
     kind: "voice",
     name: "Voice AI",
     body: "Speech collected and structured for training and evaluating voice systems, across Hindi, Indian English and Gujarati. Audio Stories, our product, turns scripts into voiced audio dramas.",
-    href: "/voice-data",
+    href: "/domains/voice-ai",
   },
   {
     kind: "visual",
     name: "Visual data",
     body: "Images and video turned into labelled, machine-ready datasets, including road, bridge and dam inspection imagery.",
-    href: "/infrastructure-data",
+    href: "/domains/visual-data",
   },
   {
     kind: "docs",
     name: "Document scanning",
     body: "DocPrep, our product, converts scanned PDFs, phone photos, forms, tables, contracts and ID cards into clean structured data.",
-    href: "/products/docprep",
+    href: "/domains/document-scanning",
   },
 ] as const;
 
@@ -52,49 +85,67 @@ export default function HomePage() {
   return (
     <>
       {/* Exposition: who we are, in one line. */}
-      <section className="hero" id="top">
-        <div className="container hero-grid">
-          <div className="hero-copy">
-            <p className="kicker">Data as a service, from Ahmedabad</p>
-            <h1 className="display-1">Where data finds structure.</h1>
-            <p className="lede">
-              You bring the problem, we build the data. Mosaic Labs turns fragmented real-world information into
-              structured, purpose-built datasets for AI, machine learning, analytics and business intelligence.
-            </p>
-            <div className="actions">
-              <ConsultButton className="btn btn-solid btn-lg" magnetic>
-                Bring us a problem
-              </ConsultButton>
-              <a href="#story" className="btn btn-ghost btn-lg" data-magnetic data-cursor="Watch">
-                <span className="play-dot" aria-hidden="true"></span>
-                Watch the story <span className="btn-meta">1:04</span>
-              </a>
-            </div>
-          </div>
-          <HeroMosaic />
+      <HeroJourney>
+        <p className="kicker">Data for AI, from Ahmedabad</p>
+        <h1 className="display-1">Where data finds structure.</h1>
+        <p className="lede">
+          We collect, clean, label and evaluate real-world data, and deliver custom datasets your models can learn
+          from: speech, images, video, documents, text and sensor logs. You bring the problem; we build the data.
+        </p>
+        <div className="actions">
+          <ConsultButton className="btn btn-solid btn-lg" magnetic>
+            Bring us a problem
+          </ConsultButton>
+          <a href="#story" className="btn btn-ghost btn-lg" data-magnetic data-cursor="Watch">
+            <span className="play-dot" aria-hidden="true"></span>
+            Watch the story <span className="btn-meta">1:04</span>
+          </a>
         </div>
-      </section>
+      </HeroJourney>
 
-      {/* Conflict: the raw material. */}
-      <section className="section" id="pieces" aria-labelledby="pieces-title">
-        <div className="container split">
-          <div className="split-head" data-reveal>
-            <h2 className="display-2" id="pieces-title">
-              Real-world information arrives in pieces.
+      {/* What we provide: the five services, in plain words. */}
+      <section className="section" id="services" aria-labelledby="services-title">
+        <div className="container">
+          <div className="section-head" data-reveal>
+            <p className="kicker">What we provide</p>
+            <h2 className="display-2" id="services-title">
+              Everything between raw data and a model.
             </h2>
             <p className="lede">
-              A scanned contract. A photo of a form. A recording that switches language mid-sentence. Each holds
-              something useful, and none of it is ready for a model or a spreadsheet.
+              Take one service or all five. Every project starts with a sample, so you judge the quality before you
+              commit.
             </p>
+            <ul className="modalities" aria-label="Data we work with">
+              {MODALITIES.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
           </div>
-          <ul className="pieces" data-stagger data-parallax="-0.05">
-            {PIECES.map(([kind, detail]) => (
-              <li className="piece" key={kind}>
-                <span className="piece-kind">{kind}</span>
-                <span className="piece-detail">{detail}</span>
+          <ol className="points is-numbered services" data-stagger>
+            {SERVICES.map((sv, i) => (
+              <li className="point" id={sv.id} key={sv.id}>
+                <span className="point-num" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <h3 className="point-title">{sv.title}</h3>
+                <p className="point-body">{sv.body}</p>
+                <ul className="ticks">
+                  {sv.list.map((l) => (
+                    <li key={l}>{l}</li>
+                  ))}
+                </ul>
+                <p className="service-for">{sv.for}</p>
               </li>
             ))}
-          </ul>
+          </ol>
+          <div className="actions" data-reveal>
+            <ConsultButton className="btn btn-solid btn-lg" magnetic>
+              Start with a sample
+            </ConsultButton>
+            <Link href="/what-we-do" className="text-link">
+              How we work
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -103,11 +154,11 @@ export default function HomePage() {
         <div className="container">
           <div className="section-head" data-reveal>
             <h2 className="display-2" id="method-title">
-              One record, four steps.
+              One record, end to end.
             </h2>
             <p className="lede">
-              Here is a single electricity bill moving through the pipeline. Every dataset we build follows the same
-              path, from the field to a file your team can open.
+              An example from our document work: one electricity bill moving through the pipeline. Every dataset
+              follows the same path, from the field to a file your team can open.
             </p>
           </div>
           <Specimen />

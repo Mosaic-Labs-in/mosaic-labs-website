@@ -15,27 +15,28 @@ const DOMAINS = [
     name: "Energy",
     body: "We build datasets from consumption and operational data to support analytics and efficiency work: readings, bills and logs that arrive in many layouts, brought into one consistent, traceable table.",
     list: ["Consumption and billing records", "Operational and equipment logs", "Consistent units, periods and identifiers"],
+    href: "/domains/energy",
   },
   {
     kind: "voice",
     name: "Voice AI",
     body: "We collect and structure speech data for training and evaluating voice-driven systems, with verified transcripts and documented speaker and dialect criteria.",
     list: ["Hindi, Indian English and Gujarati", "Regional dialects and natural code-switching", "Consent-based collection"],
-    href: "/voice-data",
+    href: "/domains/voice-ai",
   },
   {
     kind: "visual",
     name: "Visual data",
     body: "We turn images and video into labelled, machine-ready datasets, including review and defect labelling of existing infrastructure inspection imagery.",
     list: ["Road, bridge and dam imagery", "Defects graded against agreed taxonomies", "Reviewer checks on every batch"],
-    href: "/infrastructure-data",
+    href: "/domains/visual-data",
   },
   {
     kind: "docs",
     name: "Document scanning",
     body: "DocPrep, our product, converts scanned PDFs, phone photos, forms, tables, contracts and ID cards into clean structured data.",
     list: ["Scans and phone photos", "Forms, tables and contracts", "ID cards"],
-    href: "/products/docprep",
+    href: "/domains/document-scanning",
   },
 ] as const;
 
@@ -55,11 +56,9 @@ export default function SolutionsPage() {
                 <div>
                   <h2 className="display-3">{d.name}</h2>
                   <p>{d.body}</p>
-                  {"href" in d && (
-                    <Link href={d.href} className="text-link">
-                      {d.kind === "docs" ? "Meet DocPrep" : `More on ${d.name.toLowerCase()}`}
-                    </Link>
-                  )}
+                  <Link href={d.href} className="text-link">
+                    More on {d.name.toLowerCase()}
+                  </Link>
                 </div>
                 <ul className="ticks">
                   {d.list.map((l) => (

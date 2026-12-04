@@ -29,7 +29,7 @@ export function LostMark() {
         <Link href="/" className="btn btn-solid btn-lg" data-magnetic>
           Back to the start
         </Link>
-        <Link href="/solutions" className="text-link">
+        <Link href="/domains" className="text-link">
           See our domains
         </Link>
       </div>
