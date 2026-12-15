@@ -7,6 +7,8 @@ import { ConsultButton } from "@/components/Consultation";
 import { DomainGlyph } from "@/components/Glyphs";
 import { InspectionHeroCanvas, VoiceHeroCanvas } from "@/components/MiniCanvases";
 import { DOMAINS, type Domain } from "@/lib/domains";
+import { JsonLd } from "@/components/JsonLd";
+import { BASE_URL, breadcrumbSchema, ORG_ID } from "@/lib/schema";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -21,8 +23,27 @@ async function find({ params }: Props) {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const d = await find(props);
   const title = `${d.name}: ${d.title} | Mosaic Labs`;
+  const url = `/domains/${d.slug}`;
   // Outreach links get previewed in mail and chat, so the preview carries the pitch.
-  return { title, description: d.lede, openGraph: { title, description: d.lede, siteName: "Mosaic Labs", type: "website" } };
+  return {
+    title,
+    description: d.lede,
+    alternates: { canonical: url },
+    openGraph: {
+      title,
+      description: d.lede,
+      url,
+      siteName: "Mosaic Labs",
+      type: "website",
+      images: [{ url: "/story/poster.jpg", alt: d.name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: d.lede,
+      images: ["/story/poster.jpg"],
+    },
+  };
 }
 
 function Visual({ kind }: { kind: Domain["kind"] }) {
@@ -30,7 +51,7 @@ function Visual({ kind }: { kind: Domain["kind"] }) {
   if (kind === "visual") return <InspectionHeroCanvas className="hero-canvas" />;
   if (kind === "docs")
     // eslint-disable-next-line @next/next/no-img-element
-    return <img className="pitch-shot" src="/products/docprep/read.webp" alt="" width={570} height={700} />;
+    return <img className="pitch-shot" src="/products/docprep/read.webp" alt="Specimen passport and mock PAN-style ID card with bounding boxes highlighting extracted fields" width={570} height={700} />;
   return (
     <div className="pitch-glyph">
       <DomainGlyph kind={kind} />
@@ -43,6 +64,23 @@ export default async function DomainPitchPage(props: Props) {
   const d = await find(props);
   return (
     <>
+      <JsonLd
+        data={[
+          breadcrumbSchema([
+            { name: "Home", url: BASE_URL },
+            { name: "Domains", url: `${BASE_URL}/domains` },
+            { name: d.name, url: `${BASE_URL}/domains/${d.slug}` },
+          ]),
+          {
+            "@context": "https://schema.org",
+            "@type": "Service",
+            name: d.name,
+            description: d.lede,
+            url: `${BASE_URL}/domains/${d.slug}`,
+            provider: { "@id": ORG_ID },
+          },
+        ]}
+      />
       <PageHero back={{ href: "/domains", label: "Domains" }} kicker={d.audience} title={d.title} visual={<Visual kind={d.kind} />}>
         <p>{d.lede}</p>
         <div className="actions">

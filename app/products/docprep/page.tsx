@@ -1,15 +1,52 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Points } from "@/components/Blocks";
 import { Closing } from "@/components/Closing";
 import { Compare } from "@/components/Compare";
 import { ConsultButton } from "@/components/Consultation";
 import { VideoPlayer } from "@/components/VideoPlayer";
 import { DOCPREP } from "@/lib/products";
+import { JsonLd } from "@/components/JsonLd";
+import { BASE_URL, breadcrumbSchema, faqSchema, ORG_ID } from "@/lib/schema";
+
+const FAQS = [
+  {
+    q: "What is DocPrep?",
+    a: "DocPrep is Mosaic Labs' product that turns messy documents into clean, structured, traceable data where every value keeps its page and bounding box.",
+  },
+  {
+    q: "What types of documents can DocPrep process?",
+    a: "DocPrep processes digital PDFs, scanned PDFs, fax copies, and phone photos across financial statements, tax, loan, legal documents, forms, tables, contracts, and KYC IDs.",
+  },
+  {
+    q: "What outputs can DocPrep generate?",
+    a: "DocPrep outputs clean Markdown, JSON, and Excel files ready to drop into spreadsheets and downstream systems.",
+  },
+  {
+    q: "How does DocPrep handle difficult-to-read or unclear information?",
+    a: "Every number is digit-perfect or flagged for human review, never guessed or silently changed.",
+  },
+];
 
 export const metadata: Metadata = {
   title: "DocPrep | Mosaic Labs",
   description:
     "DocPrep turns scanned PDFs, phone photos, forms, tables, contracts and IDs into clean Markdown, JSON and Excel. Every value keeps its page and box; every number is digit-perfect or flagged.",
+  alternates: { canonical: "/products/docprep" },
+  openGraph: {
+    title: "DocPrep | Mosaic Labs",
+    description:
+      "DocPrep turns scanned PDFs, phone photos, forms, tables, contracts and IDs into clean Markdown, JSON and Excel. Every value keeps its page and box; every number is digit-perfect or flagged.",
+    url: "/products/docprep",
+    images: [{ url: "/products/docprep/read.webp", alt: "DocPrep" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "DocPrep | Mosaic Labs",
+    description:
+      "DocPrep turns scanned PDFs, phone photos, forms, tables, contracts and IDs into clean Markdown, JSON and Excel. Every value keeps its page and box; every number is digit-perfect or flagged.",
+    images: ["/products/docprep/read.webp"],
+  },
 };
 
 // Stages of the pipeline, drawn as an exploded view: what each part does, and what it is made of.
@@ -53,6 +90,27 @@ const RESULTS = [
 export default function DocPrepPage() {
   return (
     <>
+      <JsonLd
+        data={[
+          breadcrumbSchema([
+            { name: "Home", url: BASE_URL },
+            { name: "Products", url: `${BASE_URL}/products` },
+            { name: "DocPrep", url: `${BASE_URL}/products/docprep` },
+          ]),
+          {
+            "@context": "https://schema.org",
+            "@type": "SoftwareApplication",
+            name: "DocPrep",
+            applicationCategory: "BusinessApplication",
+            operatingSystem: "Web",
+            description:
+              "DocPrep turns scanned PDFs, phone photos, forms, tables, contracts and IDs into clean Markdown, JSON and Excel. Every value keeps its page and box; every number is digit-perfect or flagged.",
+            url: `${BASE_URL}/products/docprep`,
+            publisher: { "@id": ORG_ID },
+          },
+          faqSchema(FAQS),
+        ]}
+      />
       {/* The reveal: name, line, film, figures. */}
       <section className="launch" aria-labelledby="docprep-name">
         <div className="container">
@@ -228,6 +286,11 @@ export default function DocPrepPage() {
           </ul>
         </div>
       </section>
+
+      <Points
+        title="Frequently asked questions"
+        items={FAQS.map((f) => ({ title: f.q, body: f.a }))}
+      />
 
       <Closing title="See DocPrep read your documents.">
         Send us a few sample pages. We will show you the Markdown, the JSON and every flag, before you commit to anything.

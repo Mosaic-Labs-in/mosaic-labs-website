@@ -1,0 +1,41 @@
+# Mosaic Labs
+
+> Mosaic Labs is a data-as-a-service and data infrastructure company based in Ahmedabad, Gujarat, India. We help AI companies and businesses acquire, clean, preprocess, annotate, evaluate, and structure real-world data into reliable, model-ready datasets.
+
+Canonical website: https://www.mosaiclabs.in/
+Contact: mosaiclabs17@gmail.com
+
+## Website Structure
+
+- **Mosaic Labs (Company):** The data-as-a-service organisation that owns the end-to-end data pipeline.
+- **Services:** Custom data work provided across modalities (speech, images, video, documents, text, sensor and meter logs), including data collection, annotation and labelling, data preprocessing, human feedback for LLMs, and custom real-world datasets.
+- **Domains:** The industries and application areas Mosaic Labs works across.
+- **Products:** Individual software or service offerings built from our pipeline.
+
+## Four-Step Workflow
+
+1. **Acquire:** Gather raw data from the field (documents, photos, recordings, consumption and operational exports) or run new consent-based collection.
+2. **Clean and preprocess:** Straighten, de-noise, de-duplicate, and correct misreads; unreadable values are flagged for human review, never guessed.
+3. **Structure and label:** Assign names, types, and source traceability to every value following an agreed schema.
+4. **Deliver:** Deliver datasets in Markdown, JSON, Excel, CSV, COCO, Parquet, or a custom schema.
+
+## Key Pages
+
+- [Homepage](https://www.mosaiclabs.in/)
+- [What We Do](https://www.mosaiclabs.in/what-we-do)
+- [About](https://www.mosaiclabs.in/about)
+- [Domains](https://www.mosaiclabs.in/domains)
+- [Products](https://www.mosaiclabs.in/products)
+- [Field Notes (Insights)](https://www.mosaiclabs.in/insights)
+
+## Domains
+
+- [Energy](https://www.mosaiclabs.in/domains/energy): Consumption, billing, and operational logs structured into consistent, traceable tables.
+- [Voice AI](https://www.mosaiclabs.in/domains/voice-ai): Consent-based speech data collection and transcription in Hindi, Indian English, and Gujarati, including regional dialects and code-switching.
+- [Visual Data](https://www.mosaiclabs.in/domains/visual-data): Image and video annotation, including road, bridge, and dam infrastructure defect labelling.
+- [Document Scanning](https://www.mosaiclabs.in/domains/document-scanning): Converting scanned PDFs, phone photos, forms, tables, contracts, and ID cards into clean structured data.
+
+## Products
+
+- [DocPrep](https://www.mosaiclabs.in/products/docprep): Document processing software that converts digital PDFs, scans, faxes, and phone photos into Markdown, JSON, and Excel with page-and-box traceability.
+- [Audio Stories](https://www.mosaiclabs.in/products/audio-stories): End-to-end AI-voiced audio drama production in Hindi and English, including script adaptation, casting, sound design, score, and mastering.

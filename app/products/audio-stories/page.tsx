@@ -1,14 +1,51 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Points } from "@/components/Blocks";
 import { Closing } from "@/components/Closing";
 import { ConsultButton } from "@/components/Consultation";
 import { EpisodePlayer } from "@/components/EpisodePlayer";
 import { AUDIO_STORIES } from "@/lib/products";
+import { JsonLd } from "@/components/JsonLd";
+import { BASE_URL, breadcrumbSchema, faqSchema, ORG_ID } from "@/lib/schema";
+
+const FAQS = [
+  {
+    q: "What is Audio Stories?",
+    a: "Audio Stories is Mosaic Labs' end-to-end AI-voiced audio drama production service covering script, casting, voices, sound design, score, and mastering.",
+  },
+  {
+    q: "What languages does the service support?",
+    a: "Audio Stories supports Hindi and English today, with more languages available on request.",
+  },
+  {
+    q: "What does the audio production workflow involve?",
+    a: "The workflow spans writing and adapting scripts into scenes and sound cues, casting locked voice profiles per character, performing multi-character voices with ambience and score, and mixing and mastering with a human check on every line.",
+  },
+  {
+    q: "What is included in the three-minute pilot?",
+    a: "Send one script and we produce a free three-minute pilot in 72 hours so you can hear the cast, voices, and sound design before committing.",
+  },
+];
 
 export const metadata: Metadata = {
   title: "Audio Stories | Mosaic Labs",
   description:
     "AI-voiced audio dramas in Hindi and English, produced end to end: script, cast, voices, sound design, score and master. Free 3-minute pilot in 72 hours.",
+  alternates: { canonical: "/products/audio-stories" },
+  openGraph: {
+    title: "Audio Stories | Mosaic Labs",
+    description:
+      "AI-voiced audio dramas in Hindi and English, produced end to end: script, cast, voices, sound design, score and master. Free 3-minute pilot in 72 hours.",
+    url: "/products/audio-stories",
+    images: [{ url: "/story/poster.jpg", alt: "Audio Stories by Mosaic Labs" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Audio Stories | Mosaic Labs",
+    description:
+      "AI-voiced audio dramas in Hindi and English, produced end to end: script, cast, voices, sound design, score and master. Free 3-minute pilot in 72 hours.",
+    images: ["/story/poster.jpg"],
+  },
 };
 
 // Six stations, grouped into three stages so they read like DocPrep's exploded view.
@@ -60,6 +97,26 @@ const RATES = [
 export default function AudioStoriesPage() {
   return (
     <>
+      <JsonLd
+        data={[
+          breadcrumbSchema([
+            { name: "Home", url: BASE_URL },
+            { name: "Products", url: `${BASE_URL}/products` },
+            { name: "Audio Stories", url: `${BASE_URL}/products/audio-stories` },
+          ]),
+          {
+            "@context": "https://schema.org",
+            "@type": "Service",
+            name: "Audio Stories",
+            serviceType: "AI-voiced audio drama production",
+            description:
+              "AI-voiced audio dramas in Hindi and English, produced end to end: script, cast, voices, sound design, score and master. Free 3-minute pilot in 72 hours.",
+            url: `${BASE_URL}/products/audio-stories`,
+            provider: { "@id": ORG_ID },
+          },
+          faqSchema(FAQS),
+        ]}
+      />
       {/* The reveal: name, line, the episodes themselves, figures. */}
       <section className="launch" aria-labelledby="audio-name">
         <div className="container">
@@ -234,6 +291,11 @@ export default function AudioStoriesPage() {
           </dl>
         </div>
       </section>
+
+      <Points
+        title="Frequently asked questions"
+        items={FAQS.map((f) => ({ title: f.q, body: f.a }))}
+      />
 
       <Closing title="Send one script. Hear your story in 72 hours.">
         Share a script, a story idea or a past episode you want remade. We send back a free 3-minute pilot and a fixed quote.

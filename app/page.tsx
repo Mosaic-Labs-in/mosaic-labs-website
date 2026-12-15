@@ -1,4 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 import { Closing } from "@/components/Closing";
 import { ConsultButton } from "@/components/Consultation";
 import { DomainGlyph, RouteMap } from "@/components/Glyphs";
@@ -112,8 +117,9 @@ export default function HomePage() {
               Everything between raw data and a model.
             </h2>
             <p className="lede">
-              Take one service or all five. Every project starts with a sample, so you judge the quality before you
-              commit.
+              Mosaic Labs is a data-as-a-service and data infrastructure company that helps businesses build custom,
+              structured datasets for AI applications. Take one service or all five—every project starts with a sample,
+              so you judge the quality before you commit.
             </p>
             <ul className="modalities" aria-label="Data we work with">
               {MODALITIES.map((m) => (

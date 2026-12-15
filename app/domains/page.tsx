@@ -3,10 +3,25 @@ import Link from "next/link";
 import { PageHero } from "@/components/Blocks";
 import { Closing } from "@/components/Closing";
 import { DomainGlyph } from "@/components/Glyphs";
+import { JsonLd } from "@/components/JsonLd";
+import { BASE_URL, breadcrumbSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
   title: "Domains | Mosaic Labs",
   description: "Four domains explored so far: energy, voice AI, visual data and document scanning.",
+  alternates: { canonical: "/domains" },
+  openGraph: {
+    title: "Domains | Mosaic Labs",
+    description: "Four domains explored so far: energy, voice AI, visual data and document scanning.",
+    url: "/domains",
+    images: [{ url: "/story/poster.jpg", alt: "Mosaic Labs" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Domains | Mosaic Labs",
+    description: "Four domains explored so far: energy, voice AI, visual data and document scanning.",
+    images: ["/story/poster.jpg"],
+  },
 };
 
 const DOMAINS = [
@@ -43,6 +58,12 @@ const DOMAINS = [
 export default function SolutionsPage() {
   return (
     <>
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Home", url: BASE_URL },
+          { name: "Domains", url: `${BASE_URL}/domains` },
+        ])}
+      />
       <PageHero kicker="Domains" title="Four domains, explored so far.">
         <p>Each one starts with different raw material. The method stays the same: build the dataset that fits the problem, and keep every value traceable.</p>
       </PageHero>
