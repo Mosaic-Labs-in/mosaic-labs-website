@@ -1,27 +1,15 @@
-import type { Metadata } from "next";
 import { PageHero } from "@/components/Blocks";
 import { Closing } from "@/components/Closing";
 import { ProductCards } from "@/components/ProductCard";
 import { JsonLd } from "@/components/JsonLd";
-import { BASE_URL, breadcrumbSchema } from "@/lib/schema";
+import { BASE_URL, breadcrumbSchema, pageMeta } from "@/lib/schema";
 
-export const metadata: Metadata = {
-  title: "Our products | Mosaic Labs",
-  description: "Products built from our data work. DocPrep turns messy documents into structured, traceable data; Audio Stories produces AI-voiced audio dramas in Hindi and English.",
-  alternates: { canonical: "/products" },
-  openGraph: {
-    title: "Our products | Mosaic Labs",
-    description: "Products built from our data work. DocPrep turns messy documents into structured, traceable data; Audio Stories produces AI-voiced audio dramas in Hindi and English.",
-    url: "/products",
-    images: [{ url: "/story/poster.jpg", alt: "Mosaic Labs Products" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Our products | Mosaic Labs",
-    description: "Products built from our data work. DocPrep turns messy documents into structured, traceable data; Audio Stories produces AI-voiced audio dramas in Hindi and English.",
-    images: ["/story/poster.jpg"],
-  },
-};
+export const metadata = pageMeta({
+  path: "/products",
+  title: "Products: DocPrep and Audio Stories | Mosaic Labs",
+  description:
+    "DocPrep turns messy documents into structured, traceable data. Audio Stories produces AI-voiced audio dramas in Hindi and English.",
+});
 
 export default function ProductsPage() {
   return (

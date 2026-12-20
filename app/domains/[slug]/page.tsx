@@ -8,7 +8,7 @@ import { DomainGlyph } from "@/components/Glyphs";
 import { InspectionHeroCanvas, VoiceHeroCanvas } from "@/components/MiniCanvases";
 import { DOMAINS, type Domain } from "@/lib/domains";
 import { JsonLd } from "@/components/JsonLd";
-import { BASE_URL, breadcrumbSchema, ORG_ID } from "@/lib/schema";
+import { BASE_URL, breadcrumbSchema, ORG_ID, pageMeta } from "@/lib/schema";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -22,28 +22,8 @@ async function find({ params }: Props) {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const d = await find(props);
-  const title = `${d.name}: ${d.title} | Mosaic Labs`;
-  const url = `/domains/${d.slug}`;
   // Outreach links get previewed in mail and chat, so the preview carries the pitch.
-  return {
-    title,
-    description: d.lede,
-    alternates: { canonical: url },
-    openGraph: {
-      title,
-      description: d.lede,
-      url,
-      siteName: "Mosaic Labs",
-      type: "website",
-      images: [{ url: "/story/poster.jpg", alt: d.name }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description: d.lede,
-      images: ["/story/poster.jpg"],
-    },
-  };
+  return pageMeta({ path: `/domains/${d.slug}`, title: `${d.name}: ${d.title} | Mosaic Labs`, description: d.summary });
 }
 
 function Visual({ kind }: { kind: Domain["kind"] }) {

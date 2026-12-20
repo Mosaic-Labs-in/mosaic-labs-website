@@ -9,6 +9,8 @@ export type Domain = {
   audience: string;
   title: string;
   lede: string;
+  /** Search and link-preview text; keep under 155 characters. */
+  summary: string;
   problems: { title: string; body: string }[];
   deliver: [string, string][];
   steps: { title: string; body: string }[];
@@ -30,6 +32,7 @@ export const DOMAINS: Domain[] = [
     audience: "For utilities, energy analytics and efficiency teams",
     title: "Meter data, bills and logs in one clean table.",
     lede: "Consumption and operational data arrives in every layout: meter exports, scanned bills, equipment logs, field sheets. We bring it into one consistent, traceable dataset that analytics and efficiency work can rely on.",
+    summary: "Meter exports, scanned bills, equipment logs and field sheets, brought into one consistent, traceable dataset for energy analytics.",
     problems: [
       { title: "Every source, its own layout", body: "Each meter vendor, billing system and site log uses different columns, names and file types." },
       { title: "Units and periods that disagree", body: "kWh against MWh, billing cycles against calendar months, site codes that change between systems." },
@@ -59,6 +62,7 @@ export const DOMAINS: Domain[] = [
     audience: "For speech-model, voice-agent and conversational AI teams",
     title: "Speech data, the way India actually speaks.",
     lede: "Speech models fail on the accents and mixed-language sentences they never heard in training. We collect, transcribe and verify Hindi, Indian English and Gujarati speech, regional dialects and natural code-switching included.",
+    summary: "Hindi, Indian English and Gujarati speech data, collected, transcribed and verified, with regional dialects and natural code-switching.",
     problems: [
       { title: "Textbook speech, real users", body: "Models trained on read speech slip on regional accents, fast conversation and Hinglish." },
       { title: "Transcripts nobody checked", body: "An unverified transcript teaches the model the wrong word, and the error repeats at scale." },
@@ -93,6 +97,7 @@ export const DOMAINS: Domain[] = [
     audience: "For computer-vision teams in drones, agriculture, retail and inspection",
     title: "Images and video, turned into ground truth.",
     lede: "Cameras and drones capture far more than any team can review. We label, review and verify images and video against your taxonomy, and deliver datasets your models can train on.",
+    summary: "Drone and camera images and video, labelled, reviewed and verified against your taxonomy, ready to train computer-vision models.",
     problems: [
       { title: "Capture outpaces review", body: "Survey flights and camera fleets produce more frames each week than in-house teams can label." },
       { title: "Labels that disagree", body: "Two annotators, two different calls: inconsistent labels become noise the model learns." },
@@ -122,6 +127,7 @@ export const DOMAINS: Domain[] = [
     audience: "For lenders, insurers, KYC, legal and accounting teams",
     title: "Documents in. Digit-perfect data out.",
     lede: "Loan files, claims, KYC packets and financial statements arrive as scans and phone photos. We turn them into structured data where every value keeps its page and box, and every number we cannot confirm is flagged.",
+    summary: "Loan files, claims, KYC packets and financial statements turned into structured data. Every value keeps its page and box.",
     problems: [
       { title: "Retyping is slow and risky", body: "Teams key in statements and forms by hand, and one wrong digit travels into every decision." },
       { title: "OCR alone misreads", body: "Plain OCR loses tables, merges columns and confuses 0 with O and 1 with l." },

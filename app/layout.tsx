@@ -6,7 +6,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
 import { SiteEffects } from "@/components/SiteEffects";
-import { BASE_URL, ORG_ID, WEBSITE_ID } from "@/lib/schema";
+import { BASE_URL, HOME_DESCRIPTION, HOME_TITLE, OG_IMAGE, ORG_ID, WEBSITE_ID } from "@/lib/schema";
 import "./globals.css";
 
 // The original site's type: Plus Jakarta Sans for headings, Inter for text.
@@ -15,27 +15,10 @@ const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.mosaiclabs.in"),
-  title: "Mosaic Labs | Where data finds structure",
-  description:
-    "Mosaic Labs is a data-as-a-service company in Ahmedabad. You bring the problem, we build the data: custom, structured, traceable datasets for AI, analytics and business intelligence.",
-  openGraph: {
-    type: "website",
-    siteName: "Mosaic Labs",
-    locale: "en_IN",
-    title: "Mosaic Labs | Where data finds structure",
-    description:
-      "Mosaic Labs is a data-as-a-service company in Ahmedabad. You bring the problem, we build the data: custom, structured, traceable datasets for AI, analytics and business intelligence.",
-    url: "/",
-    images: [{ url: "/story/poster.jpg", alt: "Mosaic Labs" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Mosaic Labs | Where data finds structure",
-    description:
-      "Mosaic Labs is a data-as-a-service company in Ahmedabad. You bring the problem, we build the data: custom, structured, traceable datasets for AI, analytics and business intelligence.",
-    images: ["/story/poster.jpg"],
-  },
+  metadataBase: new URL(BASE_URL),
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+  openGraph: { siteName: "Mosaic Labs", images: [OG_IMAGE] },
 };
 
 export const viewport: Viewport = {

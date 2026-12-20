@@ -1,28 +1,16 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/Blocks";
 import { Closing } from "@/components/Closing";
 import { DomainGlyph } from "@/components/Glyphs";
 import { JsonLd } from "@/components/JsonLd";
-import { BASE_URL, breadcrumbSchema } from "@/lib/schema";
+import { BASE_URL, breadcrumbSchema, pageMeta } from "@/lib/schema";
 
-export const metadata: Metadata = {
-  title: "Domains | Mosaic Labs",
-  description: "Four domains explored so far: energy, voice AI, visual data and document scanning.",
-  alternates: { canonical: "/domains" },
-  openGraph: {
-    title: "Domains | Mosaic Labs",
-    description: "Four domains explored so far: energy, voice AI, visual data and document scanning.",
-    url: "/domains",
-    images: [{ url: "/story/poster.jpg", alt: "Mosaic Labs" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Domains | Mosaic Labs",
-    description: "Four domains explored so far: energy, voice AI, visual data and document scanning.",
-    images: ["/story/poster.jpg"],
-  },
-};
+export const metadata = pageMeta({
+  path: "/domains",
+  title: "Energy, voice AI, visual and document data | Mosaic Labs",
+  description:
+    "Mosaic Labs builds datasets for energy, voice AI, visual data and document scanning teams, each one structured and traceable to its source.",
+});
 
 const DOMAINS = [
   {

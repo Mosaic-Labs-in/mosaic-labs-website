@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Points } from "@/components/Blocks";
 import { Closing } from "@/components/Closing";
@@ -6,7 +5,7 @@ import { ConsultButton } from "@/components/Consultation";
 import { EpisodePlayer } from "@/components/EpisodePlayer";
 import { AUDIO_STORIES } from "@/lib/products";
 import { JsonLd } from "@/components/JsonLd";
-import { BASE_URL, breadcrumbSchema, faqSchema, ORG_ID } from "@/lib/schema";
+import { BASE_URL, breadcrumbSchema, faqSchema, ORG_ID, pageMeta } from "@/lib/schema";
 
 const FAQS = [
   {
@@ -27,26 +26,12 @@ const FAQS = [
   },
 ];
 
-export const metadata: Metadata = {
-  title: "Audio Stories | Mosaic Labs",
+export const metadata = pageMeta({
+  path: "/products/audio-stories",
+  title: "Audio Stories: AI-voiced audio dramas | Mosaic Labs",
   description:
-    "AI-voiced audio dramas in Hindi and English, produced end to end: script, cast, voices, sound design, score and master. Free 3-minute pilot in 72 hours.",
-  alternates: { canonical: "/products/audio-stories" },
-  openGraph: {
-    title: "Audio Stories | Mosaic Labs",
-    description:
-      "AI-voiced audio dramas in Hindi and English, produced end to end: script, cast, voices, sound design, score and master. Free 3-minute pilot in 72 hours.",
-    url: "/products/audio-stories",
-    images: [{ url: "/story/poster.jpg", alt: "Audio Stories by Mosaic Labs" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Audio Stories | Mosaic Labs",
-    description:
-      "AI-voiced audio dramas in Hindi and English, produced end to end: script, cast, voices, sound design, score and master. Free 3-minute pilot in 72 hours.",
-    images: ["/story/poster.jpg"],
-  },
-};
+    "AI-voiced audio dramas in Hindi and English, produced end to end from script to master. Get a free 3-minute pilot in 72 hours.",
+});
 
 // Six stations, grouped into three stages so they read like DocPrep's exploded view.
 const STAGES = [

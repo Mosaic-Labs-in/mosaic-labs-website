@@ -1,30 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero, Points } from "@/components/Blocks";
 import { Closing } from "@/components/Closing";
 import { JsonLd } from "@/components/JsonLd";
-import { BASE_URL, breadcrumbSchema } from "@/lib/schema";
+import { BASE_URL, breadcrumbSchema, pageMeta } from "@/lib/schema";
 
-export const metadata: Metadata = {
-  title: "About | Mosaic Labs",
+export const metadata = pageMeta({
+  path: "/about",
+  title: "About Mosaic Labs | Data as a service, Ahmedabad",
   description:
     "Mosaic Labs is a data-as-a-service company in Ahmedabad. We turn fragmented real-world information into purpose-built, structured datasets.",
-  alternates: { canonical: "/about" },
-  openGraph: {
-    title: "About | Mosaic Labs",
-    description:
-      "Mosaic Labs is a data-as-a-service company in Ahmedabad. We turn fragmented real-world information into purpose-built, structured datasets.",
-    url: "/about",
-    images: [{ url: "/story/poster.jpg", alt: "Mosaic Labs" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "About | Mosaic Labs",
-    description:
-      "Mosaic Labs is a data-as-a-service company in Ahmedabad. We turn fragmented real-world information into purpose-built, structured datasets.",
-    images: ["/story/poster.jpg"],
-  },
-};
+});
 
 export default function AboutPage() {
   return (

@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Points } from "@/components/Blocks";
 import { Closing } from "@/components/Closing";
@@ -7,7 +6,7 @@ import { ConsultButton } from "@/components/Consultation";
 import { VideoPlayer } from "@/components/VideoPlayer";
 import { DOCPREP } from "@/lib/products";
 import { JsonLd } from "@/components/JsonLd";
-import { BASE_URL, breadcrumbSchema, faqSchema, ORG_ID } from "@/lib/schema";
+import { BASE_URL, breadcrumbSchema, faqSchema, ORG_ID, pageMeta } from "@/lib/schema";
 
 const FAQS = [
   {
@@ -28,26 +27,12 @@ const FAQS = [
   },
 ];
 
-export const metadata: Metadata = {
-  title: "DocPrep | Mosaic Labs",
+export const metadata = pageMeta({
+  path: "/products/docprep",
+  title: "DocPrep: scanned documents to structured data | Mosaic Labs",
   description:
-    "DocPrep turns scanned PDFs, phone photos, forms, tables, contracts and IDs into clean Markdown, JSON and Excel. Every value keeps its page and box; every number is digit-perfect or flagged.",
-  alternates: { canonical: "/products/docprep" },
-  openGraph: {
-    title: "DocPrep | Mosaic Labs",
-    description:
-      "DocPrep turns scanned PDFs, phone photos, forms, tables, contracts and IDs into clean Markdown, JSON and Excel. Every value keeps its page and box; every number is digit-perfect or flagged.",
-    url: "/products/docprep",
-    images: [{ url: "/products/docprep/read.webp", alt: "DocPrep" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "DocPrep | Mosaic Labs",
-    description:
-      "DocPrep turns scanned PDFs, phone photos, forms, tables, contracts and IDs into clean Markdown, JSON and Excel. Every value keeps its page and box; every number is digit-perfect or flagged.",
-    images: ["/products/docprep/read.webp"],
-  },
-};
+    "DocPrep turns scanned PDFs, phone photos, forms and IDs into clean Markdown, JSON and Excel. Every number is digit-perfect or flagged.",
+});
 
 // Stages of the pipeline, drawn as an exploded view: what each part does, and what it is made of.
 const STAGES = [

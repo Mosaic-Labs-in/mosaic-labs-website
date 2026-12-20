@@ -1,28 +1,16 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/Blocks";
 import { Closing } from "@/components/Closing";
 import { RouteMap } from "@/components/Glyphs";
 import { JsonLd } from "@/components/JsonLd";
-import { BASE_URL, breadcrumbSchema } from "@/lib/schema";
+import { BASE_URL, breadcrumbSchema, pageMeta } from "@/lib/schema";
 
-export const metadata: Metadata = {
-  title: "Field notes | Mosaic Labs",
-  description: "Notes from our work: waste collection routes with AMC, document scanning, and Indic speech data.",
-  alternates: { canonical: "/insights" },
-  openGraph: {
-    title: "Field notes | Mosaic Labs",
-    description: "Notes from our work: waste collection routes with AMC, document scanning, and Indic speech data.",
-    url: "/insights",
-    images: [{ url: "/story/poster.jpg", alt: "Mosaic Labs Field notes" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Field notes | Mosaic Labs",
-    description: "Notes from our work: waste collection routes with AMC, document scanning, and Indic speech data.",
-    images: ["/story/poster.jpg"],
-  },
-};
+export const metadata = pageMeta({
+  path: "/insights",
+  title: "Field notes from our data projects | Mosaic Labs",
+  description:
+    "Field notes from Mosaic Labs projects: waste collection routes with AMC, document scanning, and speech data in Hindi, Indian English and Gujarati.",
+});
 
 const NOTES = [
   {

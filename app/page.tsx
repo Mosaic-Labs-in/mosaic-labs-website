@@ -1,9 +1,4 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
-};
 import { Closing } from "@/components/Closing";
 import { ConsultButton } from "@/components/Consultation";
 import { DomainGlyph, RouteMap } from "@/components/Glyphs";
@@ -11,6 +6,9 @@ import { HeroJourney } from "@/components/HeroJourney";
 import { Specimen } from "@/components/Specimen";
 import { ProductCards } from "@/components/ProductCard";
 import { VideoPlayer } from "@/components/VideoPlayer";
+import { HOME_DESCRIPTION, HOME_TITLE, pageMeta } from "@/lib/schema";
+
+export const metadata = pageMeta({ path: "/", title: HOME_TITLE, description: HOME_DESCRIPTION });
 
 // What we provide. Each id is a jump target from the hero's last frame.
 const SERVICES = [

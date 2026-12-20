@@ -1,9 +1,8 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero, Points } from "@/components/Blocks";
 import { Closing } from "@/components/Closing";
 import { JsonLd } from "@/components/JsonLd";
-import { BASE_URL, breadcrumbSchema, faqSchema, ORG_ID } from "@/lib/schema";
+import { BASE_URL, breadcrumbSchema, faqSchema, ORG_ID, pageMeta } from "@/lib/schema";
 
 const FAQS = [
   {
@@ -24,26 +23,12 @@ const FAQS = [
   },
 ];
 
-export const metadata: Metadata = {
-  title: "What we do | Mosaic Labs",
+export const metadata = pageMeta({
+  path: "/what-we-do",
+  title: "What we do: data collection, cleaning, labelling | Mosaic Labs",
   description:
-    "The full data pipeline: acquiring raw data from the field, cleaning it, structuring and labelling it, and delivering it in Markdown, JSON or Excel.",
-  alternates: { canonical: "/what-we-do" },
-  openGraph: {
-    title: "What we do | Mosaic Labs",
-    description:
-      "The full data pipeline: acquiring raw data from the field, cleaning it, structuring and labelling it, and delivering it in Markdown, JSON or Excel.",
-    url: "/what-we-do",
-    images: [{ url: "/story/poster.jpg", alt: "Mosaic Labs" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "What we do | Mosaic Labs",
-    description:
-      "The full data pipeline: acquiring raw data from the field, cleaning it, structuring and labelling it, and delivering it in Markdown, JSON or Excel.",
-    images: ["/story/poster.jpg"],
-  },
-};
+    "How Mosaic Labs builds datasets: we collect raw data, clean it, structure and label it, and deliver it in Markdown, JSON, Excel or your schema.",
+});
 
 export default function WhatWeDoPage() {
   return (
