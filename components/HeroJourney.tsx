@@ -75,6 +75,9 @@ const MANIFEST = [
   ["preferences/", "answer pairs ranked by people"],
 ] as const;
 
+// Parts that start hidden are out of layout until they first appear.
+const HIDDEN = { opacity: 0, display: "none" } as const;
+
 const pose = (x: number, y: number, r: number, s: number) =>
   `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)}) rotate(${r.toFixed(2)} ${W / 2} ${H / 2})`;
 
@@ -87,8 +90,10 @@ function frame(p: number) {
     const a = settle(i);
     const d = seg(p, 0.8 + i * 0.012, 0.87 + i * 0.012);
     const [dx, dy, r] = PILE[i];
-    const s = Math.exp(lerp(Math.log(lerp(0.9, 1, a)), Math.log(THUMB), d));
+    // Scale only while shrinking: scaling SVG text makes Chrome re-shape it every frame.
+    const s = Math.pow(THUMB, d);
     return {
+      thumb: d > 0,
       t: pose(lerp(x + dx * (1 - a), 60 - (THUMB * W) / 2, d), lerp(y + dy * (1 - a), rowY(i) - 4 - (THUMB * H) / 2, d), r * (1 - a), s),
       op: 1 - 0.85 * dim,
     };
@@ -97,13 +102,13 @@ function frame(p: number) {
   const gone = seg(p, 0.28, 0.34);
   return {
     cards,
-    dup: { t: pose(SLOTS[1][0] + lerp(-44, 12, a1), SLOTS[1][1] + lerp(150, 12, a1), -14 * (1 - a1), lerp(0.9, 1, a1) - 0.08 * gone), op: 1 - gone },
+    dup: { t: pose(SLOTS[1][0] + lerp(-44, 12, a1), SLOTS[1][1] + lerp(150, 12, a1), -14 * (1 - a1), 1), op: 1 - gone },
     dupStamp: seg(p, 0.22, 0.27),
     clean: seg(p, 0.21, 0.35),
     label: SLOTS.map((_, i) => seg(p, 0.38 + i * 0.025, 0.45 + i * 0.025)),
     panel: {
-      // grows out of the text card, the one an LLM would be asked about
-      t: `translate(${lerp(292, 200, panelIn).toFixed(1)} ${lerp(229, 208, panelIn).toFixed(1)}) scale(${lerp(0.25, 1, panelIn).toFixed(3)}) translate(-200 -208)`,
+      // slides up over the cards; no scale, so its text is shaped once
+      t: `translate(0 ${lerp(28, 0, panelIn).toFixed(1)})`,
       op: panelIn * (1 - panelOut),
     },
     fbA: seg(p, 0.6, 0.64),
@@ -130,7 +135,7 @@ function CardBody({ i, reg, waves }: { i: number; reg: Reg; waves: React.RefObje
     </text>
   );
   const tag = (x: number, y: number, w: number, label: string) => (
-    <g data-label={i} style={{ opacity: 0 }}>
+    <g data-label={i} style={HIDDEN}>
       <rect className="j-tag" x={x} y={y} width={w} height="15" rx="7.5" />
       <text className="j-amber-ink" x={x + w / 2} y={y + 10.6} fontSize="8.4" fontWeight="600" textAnchor="middle">
         {label}
@@ -159,7 +164,7 @@ function CardBody({ i, reg, waves }: { i: number; reg: Reg; waves: React.RefObje
           {[20, 54, 96, 130, 148, 70].map((x, k) => (
             <circle key={k} data-raw="" className="j-dot" cx={x} cy={k % 2 ? 32 : 84} r="1.6" />
           ))}
-          <g data-label={i} style={{ opacity: 0 }}>
+          <g data-label={i} style={HIDDEN}>
             <line className="j-seg-a" x1="12" x2="80" y1="84" y2="84" />
             <line className="j-seg-b" x1="88" x2="156" y1="84" y2="84" />
             <text x="12" y="104" fontSize="8.6">
@@ -182,7 +187,7 @@ function CardBody({ i, reg, waves }: { i: number; reg: Reg; waves: React.RefObje
             <ellipse className="j-ink-fill" cx="94" cy="88" rx="9" ry="4" />
           </g>
           <rect data-raw="0.3" className="j-ink-fill" x="12" y="26" width="144" height="84" rx="4" style={{ opacity: 0.3 }} />
-          <g data-label={i} style={{ opacity: 0 }}>
+          <g data-label={i} style={HIDDEN}>
             <rect className="j-box" x="81" y="80" width="26" height="16" />
           </g>
           {tag(62, 60, 64, "pothole · 0.94")}
@@ -206,7 +211,7 @@ function CardBody({ i, reg, waves }: { i: number; reg: Reg; waves: React.RefObje
             </text>
             <rect className="j-bar-dark" x="96" y="89" width="36" height="5" rx="2" />
           </g>
-          <g data-label={i} style={{ opacity: 0 }}>
+          <g data-label={i} style={HIDDEN}>
             <rect className="j-box" x="73" y="63" width="62" height="13" />
             <rect className="j-box" x="93" y="85" width="42" height="13" />
           </g>
@@ -227,7 +232,7 @@ function CardBody({ i, reg, waves }: { i: number; reg: Reg; waves: React.RefObje
           <text data-raw="" className="j-mono" x="22" y="69" fontSize="9">
             98250 41234
           </text>
-          <g data-clean="" style={{ opacity: 0 }}>
+          <g data-clean="" style={HIDDEN}>
             <rect className="j-night" x="20" y="60" width="46" height="12" rx="3" />
             <text className="j-mono j-on-dark" x="43" y="69" fontSize="8" textAnchor="middle">
               [phone]
@@ -243,11 +248,11 @@ function CardBody({ i, reg, waves }: { i: number; reg: Reg; waves: React.RefObje
           {head("Sensors", "meter logs")}
           <polyline className="j-plot" points="12,86 24,82 36,84 48,76 60,78" />
           <polyline className="j-plot" points="90,72 102,68 114,32 126,70 138,64 150,66 156,62" />
-          <line data-clean="" className="j-plot-dash" x1="60" x2="90" y1="78" y2="72" style={{ opacity: 0 }} />
-          <text data-clean="" className="j-muted" x="44" y="100" fontSize="8" style={{ opacity: 0 }}>
+          <line data-clean="" className="j-plot-dash" x1="60" x2="90" y1="78" y2="72" style={HIDDEN} />
+          <text data-clean="" className="j-muted" x="44" y="100" fontSize="8" style={HIDDEN}>
             gap filled, flagged
           </text>
-          <g data-label={i} style={{ opacity: 0 }}>
+          <g data-label={i} style={HIDDEN}>
             <circle className="j-ring" cx="114" cy="32" r="7" />
           </g>
           {tag(122, 26, 40, "spike")}
@@ -262,12 +267,12 @@ function CardBody({ i, reg, waves }: { i: number; reg: Reg; waves: React.RefObje
               <rect className="j-photo" x={x} y="28" width="44" height="44" rx="3" />
               <circle className="j-person" cx={x + 12 + k * 9} cy="43" r="3.6" />
               <rect className="j-person" x={x + 9 + k * 9} y="48" width="6.5" height="14" rx="2" />
-              <g data-label={i} style={{ opacity: 0 }}>
+              <g data-label={i} style={HIDDEN}>
                 <rect className="j-box" x={x + 5 + k * 9} y="36" width="14" height="29" />
               </g>
             </g>
           ))}
-          <text data-clean="" className="j-muted" x="12" y="86" fontSize="8" style={{ opacity: 0 }}>
+          <text data-clean="" className="j-muted" x="12" y="86" fontSize="8" style={HIDDEN}>
             1 frame per second, faces blurred
           </text>
           {tag(12, 94, 60, "person #3")}
@@ -303,17 +308,31 @@ export function HeroJourney({ children }: { children: React.ReactNode }) {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let shown = -1;
 
+    // Write only what changed: any SVG attribute write makes Chrome lay out the whole drawing again,
+    // and hidden parts get display:none so their text drops out of that layout.
+    const seen = new WeakMap<Node, Record<string, string>>();
+    const set = (n: Node | null | undefined, k: string, v: string) => {
+      if (!n) return;
+      const m = seen.get(n) ?? {};
+      if (m[k] === v) return;
+      m[k] = v;
+      seen.set(n, m);
+      if (k === "opacity" || k === "display") n.style[k] = v;
+      else n.setAttribute(k, v);
+    };
     const op = (n: Node | null | undefined, v: number) => {
-      if (n) n.style.opacity = v.toFixed(3);
+      set(n, "opacity", v.toFixed(3));
+      if (n !== q.chips) set(n, "display", v < 0.002 ? "none" : "");
     };
     const paint = (p: number) => {
       const f = frame(p);
       f.cards.forEach((c, i) => {
         const n = cards.current[i];
-        n?.setAttribute("transform", c.t);
+        set(n, "transform", c.t);
+        n?.classList.toggle("j-thumb", c.thumb); // thumbnails drop their (unreadable) text
         op(n, c.op);
       });
-      q.dup.setAttribute("transform", f.dup.t);
+      set(q.dup, "transform", f.dup.t);
       op(q.dup, f.dup.op);
       op(q.dupStamp, f.dupStamp);
       raws.forEach((n) => op(n, (Number(n.dataset.raw) || 1) * (1 - f.clean)));
@@ -321,12 +340,12 @@ export function HeroJourney({ children }: { children: React.ReactNode }) {
       labels.forEach((n) => op(n, f.label[Number(n.dataset.label)]));
       waves.current.forEach((n, k) => {
         const h = lerp(NOISY[k], CLEAN[k], f.clean);
-        n?.setAttribute("y", (58 - h / 2).toFixed(1));
-        n?.setAttribute("height", h.toFixed(1));
+        set(n, "y", (58 - h / 2).toFixed(1));
+        set(n, "height", h.toFixed(1));
       });
-      q.blur.setAttribute("stdDeviation", (2.4 * (1 - f.clean)).toFixed(2));
-      q.doc.setAttribute("transform", `rotate(${(-7 * (1 - f.clean)).toFixed(2)} 84 68)`);
-      q.panel.setAttribute("transform", f.panel.t);
+      set(q.blur, "stdDeviation", (2.4 * (1 - f.clean)).toFixed(2));
+      set(q.doc, "transform", `rotate(${(-7 * (1 - f.clean)).toFixed(2)} 84 68)`);
+      set(q.panel, "transform", f.panel.t);
       op(q.panel, f.panel.op);
       op(q.fbA, f.fbA);
       op(q.fbB, f.fbB);
@@ -393,7 +412,7 @@ export function HeroJourney({ children }: { children: React.ReactNode }) {
               </defs>
 
               {/* Deliver: the dataset the cards end up in */}
-              <g ref={reg("manifest")} style={{ opacity: 0 }}>
+              <g ref={reg("manifest")} style={HIDDEN}>
                 <rect className="j-card j-raised" x="24" y="56" width="352" height="372" rx="14" />
                 <text x="44" y="88" fontSize="15">
                   <tspan className="j-mono" fontWeight="600">
@@ -437,7 +456,7 @@ export function HeroJourney({ children }: { children: React.ReactNode }) {
                 </text>
                 <rect className="j-photo" x="12" y="26" width="144" height="84" rx="4" />
                 <polygon className="j-road" points="44,110 80,32 88,32 124,110" />
-                <g ref={reg("dupStamp")} style={{ opacity: 0 }}>
+                <g ref={reg("dupStamp")} style={HIDDEN}>
                   <rect className="j-tag" x="36" y="56" width="96" height="22" rx="5" />
                   <text className="j-amber-ink" x="84" y="71" fontSize="10.5" fontWeight="700" textAnchor="middle">
                     DUPLICATE
@@ -459,7 +478,7 @@ export function HeroJourney({ children }: { children: React.ReactNode }) {
               ))}
 
               {/* Human feedback: a person judging an LLM */}
-              <g ref={reg("panel")} style={{ opacity: 0 }} transform={f0.panel.t}>
+              <g ref={reg("panel")} style={HIDDEN} transform={f0.panel.t}>
                 <rect className="j-card j-raised" x="16" y="44" width="368" height="330" rx="14" />
                 <text className="j-muted" x="36" y="72" fontSize="10.5">
                   Human feedback · LLM evaluation
@@ -470,7 +489,7 @@ export function HeroJourney({ children }: { children: React.ReactNode }) {
                 <text x="36" y="115" fontSize="12.5" fontWeight="500">
                   Summarise the customer&apos;s message.
                 </text>
-                <g ref={reg("fbA")} style={{ opacity: 0 }}>
+                <g ref={reg("fbA")} style={HIDDEN}>
                   <rect className="j-answer" x="36" y="128" width="328" height="72" rx="9" />
                   <text className="j-muted" x="50" y="148" fontSize="10">
                     Answer A
@@ -478,14 +497,14 @@ export function HeroJourney({ children }: { children: React.ReactNode }) {
                   <text x="50" y="168" fontSize="11.5">
                     Wants a refund for a damaged order.
                   </text>
-                  <g ref={reg("fbFlag")} style={{ opacity: 0 }}>
+                  <g ref={reg("fbFlag")} style={HIDDEN}>
                     <rect className="j-tag" x="50" y="178" width="186" height="15" rx="7.5" />
                     <text className="j-amber-ink" x="143" y="188.6" fontSize="8.6" fontWeight="600" textAnchor="middle">
                       ✗ made up: “damaged” is not in the message
                     </text>
                   </g>
                 </g>
-                <g ref={reg("fbB")} style={{ opacity: 0 }}>
+                <g ref={reg("fbB")} style={HIDDEN}>
                   <rect ref={reg("fbBox")} className="j-answer" x="36" y="212" width="328" height="64" rx="9" />
                   <text className="j-muted" x="50" y="232" fontSize="10">
                     Answer B
@@ -493,7 +512,7 @@ export function HeroJourney({ children }: { children: React.ReactNode }) {
                   <text x="50" y="254" fontSize="11.5">
                     Order never arrived; wants a refund.
                   </text>
-                  <g ref={reg("fbPick")} style={{ opacity: 0 }}>
+                  <g ref={reg("fbPick")} style={HIDDEN}>
                     <rect className="j-ok" x="270" y="220" width="84" height="19" rx="9.5" />
                     <text className="j-on-dark" x="312" y="233.4" fontSize="9.5" fontWeight="600" textAnchor="middle">
                       ✓ preferred
@@ -525,7 +544,7 @@ export function HeroJourney({ children }: { children: React.ReactNode }) {
                 </text>
               </g>
 
-              <g ref={reg("formats")} style={{ opacity: 0 }}>
+              <g ref={reg("formats")} style={HIDDEN}>
                 {["JSON", "CSV", "COCO", "Parquet"].map((o, i) => (
                   <g key={o}>
                     <rect className="j-pill" x={[70, 134, 192, 258][i]} y="446" width={[56, 50, 58, 72][i]} height="26" rx="13" />

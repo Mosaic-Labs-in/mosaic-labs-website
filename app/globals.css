@@ -243,6 +243,7 @@ main > div > .section:last-child, .closing { padding-bottom: var(--space-section
 .journey-svg .j-key { fill: var(--amber); }
 .journey-svg .j-star { fill: var(--rule-strong); transition: fill var(--t-fast) var(--ease); }
 .journey-svg .j-star.is-on { fill: var(--amber); }
+.j-thumb text { display: none; }
 .j-card { fill: var(--paper); stroke: var(--rule); vector-effect: non-scaling-stroke; }
 .j-raised { filter: drop-shadow(0 10px 22px rgba(39, 39, 39, 0.14)); }
 .j-rule { stroke: var(--rule); vector-effect: non-scaling-stroke; }
