@@ -57,7 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "@id": ORG_ID,
               name: "Mosaic Labs",
               url: BASE_URL,
-              logo: `${BASE_URL}/icon.svg`,
+              logo: `${BASE_URL}/icon.png`,
               description:
                 "Mosaic Labs helps AI companies and businesses collect, clean, annotate, evaluate and structure real-world data into reliable, model-ready datasets.",
               email: "mosaiclabs17@gmail.com",
@@ -76,8 +76,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "@context": "https://schema.org",
               "@type": "WebSite",
               "@id": WEBSITE_ID,
-              url: BASE_URL,
+              url: `${BASE_URL}/`,
               name: "Mosaic Labs",
+              alternateName: ["MosaicLabs", "mosaiclabs.in"],
               publisher: { "@id": ORG_ID },
             },
           ]}
