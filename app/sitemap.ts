@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE_URL}/products/audio-stories`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${BASE_URL}/insights`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE_URL}/about`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${BASE_URL}/privacy`, changeFrequency: "yearly", priority: 0.2 },
   ];
 
   const domainRoutes: MetadataRoute.Sitemap = DOMAINS.map((domain) => ({

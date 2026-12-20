@@ -193,7 +193,10 @@ export function ConsultationProvider({ children }: { children: ReactNode }) {
               <button type="submit" className="btn btn-solid btn-block" disabled={status === "sending"}>
                 {status === "sending" ? "Sending…" : "Send"}
               </button>
-              <p className="form-note">Goes straight to {EMAIL}. We reply to the address you give.</p>
+              <p className="form-note">
+                Goes straight to {EMAIL}. We reply to the address you give.{" "}
+                <a href="/privacy" target="_blank">Privacy policy</a>
+              </p>
             </form>
           )}
         </div>

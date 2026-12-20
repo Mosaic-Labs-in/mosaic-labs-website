@@ -56,7 +56,9 @@ export function Footer() {
         </div>
       </div>
       <div className="container footer-base">
-        <span>© 2026 Mosaic Labs</span>
+        <span>
+          © 2026 Mosaic Labs · <Link href="/privacy">Privacy policy</Link>
+        </span>
         <span className="footer-hint">There is one more thing on this site. Type “mosaic”, or long-press the logo.</span>
       </div>
     </footer>

@@ -263,3 +263,5 @@ Verification done on this branch:
 Every page calls `pageMeta()` in `lib/schema.ts` with a path, title and description. It returns the canonical URL, Open Graph and Twitter tags, so the three never drift apart. Next.js replaces rather than merges `openGraph` between layout and page, which is why each page sets the full block. Keep descriptions under 155 characters or Google cuts them. Domain pages use `summary` from `lib/domains.ts` for this, not the longer `lede`.
 
 `public/og.png` (1200x630) is the image shown when a link is shared. `app/sitemap.ts` and `app/robots.ts` tell crawlers what to read. Structured data (organisation, breadcrumbs, FAQs) is added with `components/JsonLd.tsx`. The 32-character `.txt` file in `public/` is the IndexNow key: it proves we own the domain when we tell Bing a page changed, so do not delete it.
+
+`/privacy` describes what the site collects today: contact form details only, with no cookies or analytics. Update it before adding any tracker, cookie or new form.
