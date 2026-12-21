@@ -101,7 +101,7 @@ export default function HomePage() {
           </ConsultButton>
           <a href="#story" className="btn btn-ghost btn-lg" data-magnetic data-cursor="Watch">
             <span className="play-dot" aria-hidden="true"></span>
-            Watch the story <span className="btn-meta">1:04</span>
+            Watch the story <span className="btn-meta">0:59</span>
           </a>
         </div>
       </HeroJourney>
