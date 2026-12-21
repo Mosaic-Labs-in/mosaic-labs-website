@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Closing } from "@/components/Closing";
 import { ConsultButton } from "@/components/Consultation";
-import { DomainGlyph, RouteMap } from "@/components/Glyphs";
+import { DomainGlyph } from "@/components/Glyphs";
 import { HeroJourney } from "@/components/HeroJourney";
 import { Specimen } from "@/components/Specimen";
 import { ProductCards } from "@/components/ProductCard";
@@ -241,33 +241,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Proof: real projects. */}
-      <section className="section" id="field" aria-labelledby="field-title">
-        <div className="container">
-          <div className="section-head" data-reveal>
-            <h2 className="display-2" id="field-title">
-              In the field.
-            </h2>
-          </div>
-          <div className="field">
-            <article className="case case-lead">
-              <RouteMap />
-              <div className="case-copy" data-reveal>
-                <p className="case-client">
-                  Ahmedabad Municipal Corporation <span className="case-status">(ongoing)</span>
-                </p>
-                <h3 className="display-3">Smarter, lower-cost waste collection.</h3>
-                <p>
-                  Optimised route planning and segregation analysis for waste collection. Structured data on bins,
-                  routes and segregation practices shows where collection can be shorter and where sorting breaks
-                  down.
-                </p>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
       {/* The film: the whole arc, in one minute, in the one warm room. */}
       <section className="section warm" id="story" aria-labelledby="story-title">
         <div className="container story-grid">
@@ -282,8 +255,8 @@ export default function HomePage() {
               centered
               src="/story/mosaic-story.mp4"
               poster="/story/poster.jpg"
-              label="Mosaic Labs story film, 64 seconds, narrated"
-              length="1:04"
+              label="Mosaic Labs story film, 59 seconds, narrated"
+              length="0:59"
               cta="Play the story"
             />
           </div>

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { PageHero } from "@/components/Blocks";
 import { Closing } from "@/components/Closing";
-import { RouteMap } from "@/components/Glyphs";
 import { JsonLd } from "@/components/JsonLd";
 import { BASE_URL, breadcrumbSchema, pageMeta } from "@/lib/schema";
 
@@ -9,20 +8,10 @@ export const metadata = pageMeta({
   path: "/insights",
   title: "Field notes from our data projects | Mosaic Labs",
   description:
-    "Field notes from Mosaic Labs projects: waste collection routes with AMC, document scanning, and speech data in Hindi, Indian English and Gujarati.",
+    "Field notes from Mosaic Labs projects: document scanning and speech data in Hindi, Indian English and Gujarati.",
 });
 
 const NOTES = [
-  {
-    id: "amc",
-    client: "Ahmedabad Municipal Corporation (ongoing)",
-    title: "Where the waste route can be shorter.",
-    body: [
-      "Waste collection costs are set by routes and by how well waste is sorted at source. Both were recorded, but not in a form anyone could analyse together.",
-      "We are structuring data on bins, routes and segregation practices so that route planning can be optimised and segregation gaps can be seen street by street. The goal is smarter, lower-cost collection.",
-    ],
-    visual: <RouteMap />,
-  },
   {
     id: "documents",
     client: "Document scanning",
@@ -62,20 +51,17 @@ export default function InsightsPage() {
       <section className="section">
         <div className="container notes">
           {NOTES.map((n) => (
-            <article className={`note${n.visual ? " has-visual" : ""}`} id={n.id} key={n.id} data-reveal>
+            <article className="note" id={n.id} key={n.id} data-reveal>
               <div className="note-copy">
                 <p className="case-client">{n.client}</p>
                 <h2 className="display-3">{n.title}</h2>
                 {n.body.map((p) => (
                   <p key={p}>{p}</p>
                 ))}
-                {n.href && n.linkLabel && (
-                  <Link href={n.href} className="text-link">
-                    {n.linkLabel}
-                  </Link>
-                )}
+                <Link href={n.href} className="text-link">
+                  {n.linkLabel}
+                </Link>
               </div>
-              {n.visual}
             </article>
           ))}
         </div>

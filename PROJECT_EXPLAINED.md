@@ -1,7 +1,7 @@
 # Mosaic Labs website: the full makeover (branch `full-makeover`)
 
 ## 1. In one sentence
-A mobile-first marketing site for Mosaic Labs, a data-as-a-service company in Ahmedabad. It tells the company's story in chapters, from scattered information to structured data, and ends with a 64-second film drawn entirely in code.
+A mobile-first marketing site for Mosaic Labs, a data-as-a-service company in Ahmedabad. It tells the company's story in chapters, from scattered information to structured data, and ends with a 59-second film drawn entirely in code.
 
 ## 2. Simple explanation
 Picture a jigsaw puzzle tipped out on a table. The hero shows everything Mosaic Labs does, on any kind of data, as you scroll. Six raw items land as a messy pile: a speech clip, a drone photo, a scanned form, a support chat, a meter log and street video (collect). They straighten and clean up: noise removed, a duplicate photo stamped and dropped, the form de-skewed, a phone number masked, a gap in the meter log filled and flagged (preprocess). Each gets its annotation: speakers and a transcript, a box round a pothole, form fields, the chat's intent, a spike, a tracked person (label). A panel grows out of the chat card: a person compares two LLM answers, flags the one that made up a detail, picks the other and rates it (human feedback). Finally every card shrinks into a row of `your_dataset/`, with a datasheet, consent records, a QA report and output formats (deliver). The last frame links to each service below. The rest of the site explains each part:
@@ -11,9 +11,8 @@ Picture a jigsaw puzzle tipped out on a table. The hero shows everything Mosaic 
 3. **The promise (dark room):** every number is digit-perfect or flagged, never guessed.
 4. **Four domains:** energy, voice AI, visual data and document scanning.
 5. **Our products:** DocPrep, presented like a new car model.
-6. **In the field:** the AMC waste-route project.
-7. **The film (warm room):** the whole story in one minute.
-8. **Close:** "Bring us the problem."
+6. **The film (warm room):** the whole story in one minute.
+7. **Close:** "Bring us the problem."
 
 Pressing "Bring us a problem" opens a short form. Pressing Send delivers it straight to the Mosaic inbox, with your address set as the reply-to. If sending is ever unavailable, the form keeps your message and offers Gmail, your mail app or a copy button, so a message can never vanish.
 
@@ -30,7 +29,7 @@ app/layout.tsx  (fonts, Header, Footer, ConsultationProvider, SiteEffects)
           ├─ ProductCards (server) every product in PRODUCTS on its dark stage; home + /products
           ├─ EpisodePlayer (client) four audio episodes, full mix or voices only, on /products/audio-stories
           ├─ Compare      (client) before/after slider on /products/docprep
-          ├─ Glyphs       (server) SVG domain glyphs + AMC route map
+          ├─ Glyphs       (server) SVG domain glyphs
           └─ Blocks/Closing (server) PageHero, Points, Closing CTA
 SiteEffects (client, one per app): reveal, stagger, parallax, magnetic, context cursor
 EasterEggs  (client, one per app): x-ray, page-as-JSON, logo scatter
@@ -52,7 +51,7 @@ lib/film.ts  drawFilm(ctx, t, size, fonts)  ← pure; used live at /film and by 
 9. Why no rupee sign in the hero: "₹" sits outside Inter's Latin subset, so drawing it loads an extra 84 KB font file. The speech card says "Teen hazaar" instead.
 
 ### Film pipeline
-`lib/film.ts:drawFilm` is a pure function of time `t` (0–64s). `components/FilmStage.tsx` runs it live at `/film`. With `?render` added, it exposes `window.__film.frame(t)` instead. `scripts/render-film.cjs` opens that page in headless Chromium, grabs 1,920 frames (30 fps) as JPEG, speaks the 12 narration lines in `scripts/film-narration.json` with Kokoro-82M (open-source, Apache 2.0; voice `af_heart`, a warm, conversational female voice) through `scripts/tts-kokoro.py`, and has ffmpeg place each line at its start time. The result is `public/story/mosaic-story.mp4` (H.264 + AAC, 2 MB). The script refuses to finish if a spoken line would overrun its scene. It also writes and `poster.jpg` (the opening frame at 4.6s, so the poster never gives away the ending). Because each frame is drawn at its exact timestamp, no frames are ever dropped.
+`lib/film.ts:drawFilm` is a pure function of time `t` (0–58.6s). `components/FilmStage.tsx` runs it live at `/film`. With `?render` added, it exposes `window.__film.frame(t)` instead. `scripts/render-film.cjs` opens that page in headless Chromium, grabs 1,758 frames (30 fps) as JPEG, speaks the 11 narration lines in `scripts/film-narration.json` with Kokoro-82M (open-source, Apache 2.0; voice `af_heart`, a warm, conversational female voice) through `scripts/tts-kokoro.py`, and has ffmpeg place each line at its start time. The result is `public/story/mosaic-story.mp4` (H.264 + AAC, 2 MB). The script refuses to finish if a spoken line would overrun its scene. It also writes and `poster.jpg` (the opening frame at 4.6s, so the poster never gives away the ending). Because each frame is drawn at its exact timestamp, no frames are ever dropped.
 
 ### State
 There is no database. The only server code is `app/api/contact/route.ts`. State lives in a few places:
@@ -129,7 +128,7 @@ The book's core lessons, as applied here:
 The site follows these through the specimen record (you watch the data being made), the x-ray easter egg (it reveals the grid and rhythm), and the film published as live code at `/film`.
 
 ### Storytelling structure
-The home page follows Freytag's arc: exposition (hero: the whole service, on any data) → the offer (what we provide) → rising action (method, one example) → climax (the promise) → falling action (domains, field) → resolution (film, logo whole) → call (closing). The client is the hero of the story and Mosaic is the guide. The film retells the same arc in 64 seconds.
+The home page follows Freytag's arc: exposition (hero: the whole service, on any data) → the offer (what we provide) → rising action (method, one example) → climax (the promise) → falling action (domains) → resolution (film, logo whole) → call (closing). The client is the hero of the story and Mosaic is the guide. The film retells the same arc in 59 seconds.
 
 ### Micro-motion: what was pruned and tuned
 - **Cursor:** the ring used to animate every frame forever. Now it stops when settled, the native cursor stays visible, and it hides over inputs.
@@ -179,7 +178,7 @@ Each page sets Open Graph title and description, so the pitch shows in email and
 | React `<ViewTransition>` + `template.tsx` | Page transitions with zero dependencies; header stays anchored | Framer Motion: +40 KB for one effect |
 | Plain CSS with tokens | One file, mobile-first, no build step | Tailwind: the design here is token-driven, not utility-driven |
 | Canvas + rAF for the film | Deterministic, tiny (code), and renders to a real video | AI-generated video: off-brand, costly, not editable |
-| H.264 + AAC MP4 | Plays in every browser, including older iOS Safari; 2 MB for 64s | VP9 WebM: smaller, but not universal on iOS |
+| H.264 + AAC MP4 | Plays in every browser, including older iOS Safari; 2 MB for 59s | VP9 WebM: smaller, but not universal on iOS |
 | Route handler + Resend API (plain `fetch`) | Real delivery, no new dependency, reply-to set to the visitor | Form SaaS: another vendor holding leads; SMTP via nodemailer: needs a mailbox password |
 
 ## 6. Folder map
@@ -200,7 +199,7 @@ Each page sets Open Graph title and description, so the pitch shows in email and
 - `components/EasterEggs.tsx`: x-ray (type "mosaic" or long-press the logo), page-as-JSON (type "json" or the x-ray bar), logo scatter
 - `components/LostMark.tsx`: the 404's fallen tile; tap it back into place
 - `app/api/contact/route.ts`, `lib/contact.ts`: contact form endpoint and its validation
-- `components/Glyphs.tsx`: domain glyphs and the AMC route map
+- `components/Glyphs.tsx`: domain glyphs
 - `components/Blocks.tsx`, `Closing.tsx`: shared page sections
 - `components/Consultation.tsx`: the "bring us the problem" sheet
 - `components/MiniCanvases.tsx`: hero canvases for the voice and visual pitch pages
@@ -226,7 +225,7 @@ Environment variables: `RESEND_API_KEY` (required for direct sending), `CONTACT_
 Verification done on this branch:
 - `tsc` and `next build` are clean.
 - Headless Chromium at 390×844 and 1440×900: no console errors, no horizontal scroll on any route.
-- Menu, sheet, video playback (readyState 4, duration 64s), x-ray egg and navigation were all exercised by script.
+- Menu, sheet, video playback (readyState 4, duration 59s), x-ray egg and navigation were all exercised by script.
 
 ## 8. Limits and next steps
 - **Contact form needs `RESEND_API_KEY`:** without it the form uses its fallback (Gmail, mail app, copy). There is no rate limit; add a Vercel Firewall rule on `/api/contact` if spam appears. The hidden honeypot field stops simple bots.

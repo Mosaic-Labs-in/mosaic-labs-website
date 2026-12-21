@@ -422,36 +422,8 @@ main > div > .section:last-child, .closing { padding-bottom: var(--space-section
 @keyframes box { 50% { translate: -12px 6px; } }
 @keyframes line { from { stroke-dasharray: 30; stroke-dashoffset: 30; } to { stroke-dasharray: 30; stroke-dashoffset: 0; } }
 
-/* ---------- chapter: field ---------- */
-.field { display: grid; gap: 24px; }
-.case { background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 24px; display: grid; gap: 14px; align-content: start; }
-.case p { color: var(--slate); }
+/* ---------- field notes ---------- */
 .case-client { font-size: 0.875rem; font-weight: 600; color: var(--burgundy) !important; }
-.case-status { font-weight: 500; color: var(--amber-ink); }
-.case-lead { gap: 28px; grid-column: 1 / -1; }
-@media (min-width: 960px) {
-  .field { grid-template-columns: 7fr 5fr; }
-  .case { padding: 36px; }
-  .case-lead { grid-template-columns: 7fr 5fr; gap: 48px; align-items: center; }
-}
-
-.route svg { width: 100%; height: auto; }
-.route-streets line { stroke: var(--rule); stroke-width: 6; stroke-linecap: round; }
-.route-path { fill: none; stroke: var(--burgundy); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
-.bin { fill: var(--slate); }
-.bin-mixed { fill: var(--amber); }
-@media (prefers-reduced-motion: no-preference) {
-  .route .route-path { stroke-dashoffset: 1; transition: stroke-dashoffset 2.4s var(--ease) 300ms; }
-  .route.is-in .route-path { stroke-dashoffset: 0; }
-  .route .bin { opacity: 0; transition: opacity var(--t-mid) var(--ease); transition-delay: calc(300ms + var(--i) * 220ms); }
-  .route.is-in .bin { opacity: 1; }
-}
-.route-key { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; font-size: 0.8125rem; color: var(--muted); }
-.route-key span { display: inline-flex; align-items: center; gap: 8px; }
-.route-key i { display: inline-block; }
-.key-bin { width: 10px; height: 10px; border-radius: 2px; background: var(--slate); }
-.key-mixed { background: var(--amber); }
-.key-route { width: 18px; height: 3px; border-radius: 2px; background: var(--burgundy); }
 
 /* ---------- chapter: story film (the one warm room) ---------- */
 .warm { background: var(--parchment); margin-top: var(--space-section); padding-bottom: var(--space-section); }
@@ -535,7 +507,7 @@ main > div > .section:last-child, .closing { padding-bottom: var(--space-section
 .note { background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; padding: 28px 24px; display: grid; gap: 32px; }
 .note-copy { display: grid; gap: 14px; }
 .note-copy p:not(.case-client) { color: var(--slate); max-width: 36em; }
-@media (min-width: 960px) { .note { padding: 48px; } .note.has-visual { grid-template-columns: 6fr 5fr; align-items: center; } }
+@media (min-width: 960px) { .note { padding: 48px; } }
 
 /* 404: one tile has fallen out of the mark */
 .lost-inner .lede { margin-inline: auto; }

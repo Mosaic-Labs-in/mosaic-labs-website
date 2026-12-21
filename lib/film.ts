@@ -6,7 +6,9 @@ import { LOGO_VB, PATHS } from "./logo";
  * The same code plays live at /film and is recorded frame by frame into public/story/.
  * Arc (Freytag, compressed): pieces, problem, method, proof, reach, resolution, call.
  */
-export const FILM_DURATION = 64;
+export const FILM_DURATION = 58.6;
+// Scene times below are story times; the clock skips CUT_LEN seconds at CUT_AT.
+const CUT_AT = 47.2, CUT_LEN = 5.4;
 export type Fonts = { display: string; sans: string; mono: string };
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -50,6 +52,7 @@ let paths: Path2D[] | null = null;
 
 export function drawFilm(ctx: CanvasRenderingContext2D, t: number, S: number, fonts: Fonts) {
   paths ??= PATHS.map((d) => new Path2D(d));
+  if (t >= CUT_AT) t += CUT_LEN;
 
   // Night until the method begins, then light arrives with the cleaning.
   const day = smooth((t - 24) / 6);
@@ -62,7 +65,7 @@ export function drawFilm(ctx: CanvasRenderingContext2D, t: number, S: number, fo
   const logoX = S / 2, logoY = S * 0.4;
 
   // ---------- tiles ----------
-  const tilesAlpha = 1 - win(t, 34, 52.4, 0.8);
+  const tilesAlpha = t < CUT_AT + CUT_LEN ? 1 - win(t, 34, 52.4, 0.8) : smooth((t - CUT_AT - CUT_LEN) / 0.6);
   TILE.forEach((tile, i) => {
     // Jittered 3x3: looks random, never overlaps.
     const sx = S * (0.2 + 0.3 * (i % 3) + (rand(i, 1) - 0.5) * 0.12);
@@ -239,38 +242,6 @@ export function drawFilm(ctx: CanvasRenderingContext2D, t: number, S: number, fo
     });
   }
 
-  // ---------- AMC: route planning ----------
-  const rt = win(t, 47.2, 52.6, 0.6);
-  if (rt > 0) {
-    ctx.save();
-    ctx.globalAlpha = rt;
-    const ox = S * 0.16, oy = S * 0.12, cw = S * 0.68 / 4, chh = S * 0.48 / 3;
-    ctx.strokeStyle = C.rule;
-    ctx.lineWidth = S * 0.003;
-    for (let c = 0; c <= 4; c++) { ctx.beginPath(); ctx.moveTo(ox + c * cw, oy); ctx.lineTo(ox + c * cw, oy + 3 * chh); ctx.stroke(); }
-    for (let r = 0; r <= 3; r++) { ctx.beginPath(); ctx.moveTo(ox, oy + r * chh); ctx.lineTo(ox + 4 * cw, oy + r * chh); ctx.stroke(); }
-    const pts = [[0, 0], [2, 0], [2, 1], [4, 1], [4, 2], [3, 2], [3, 3], [1, 3], [1, 2], [0, 2]].map(([c, r]) => [ox + c * cw, oy + r * chh]);
-    const seg = pts.slice(1).map((p, k) => Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1]));
-    let left = seg.reduce((a, b) => a + b, 0) * ease((t - 47.8) / 3);
-    ctx.strokeStyle = C.burgundy;
-    ctx.lineWidth = S * 0.008;
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    ctx.moveTo(pts[0][0], pts[0][1]);
-    for (let k = 0; k < seg.length && left > 0; k++) {
-      const f = Math.min(1, left / seg[k]);
-      ctx.lineTo(lerp(pts[k][0], pts[k + 1][0], f), lerp(pts[k][1], pts[k + 1][1], f));
-      left -= seg[k];
-    }
-    ctx.stroke();
-    pts.forEach(([px, py], k) => {
-      const mixed = k % 3 === 1;
-      ctx.fillStyle = mixed ? C.amber : C.slate;
-      ctx.fillRect(px - S * 0.014, py - S * 0.014, S * 0.028, S * 0.028);
-    });
-    ctx.restore();
-  }
-
   // ---------- words ----------
   ctx.textAlign = "center";
   const say = (text: string, a: number, y: number, size: number, font: string, color: string, weight = 500) => {
@@ -296,8 +267,6 @@ export function drawFilm(ctx: CanvasRenderingContext2D, t: number, S: number, fo
   say("Every value traceable to its source.", win(t, 35, 42), S * 0.72, 0.046, D, ink);
   say("Digit-perfect, or flagged for review. Never silently changed.", win(t, 36.4, 42), S * 0.79, 0.03, F, sub, 400);
   say("Four domains explored so far.", win(t, 42.4, 47.2), S * 0.8, 0.044, D, ink);
-  say("With the Ahmedabad Municipal Corporation (ongoing):", win(t, 47.6, 52.4), S * 0.76, 0.03, F, sub, 400);
-  say("smarter, lower-cost waste collection routes.", win(t, 47.9, 52.4), S * 0.82, 0.044, D, ink);
   say("Mosaic Labs", smooth((t - 55.4) / 0.8) * (1 - smooth((t - 59.4) / 0.6)), S * 0.72, 0.064, D, C.burgundy, 600);
   say("Where data finds structure.", smooth((t - 56.4) / 0.8) * (1 - smooth((t - 59.4) / 0.6)), S * 0.79, 0.034, F, C.slate, 400);
   say("You bring the problem.", smooth((t - 60.2) / 0.7), S * 0.62, 0.052, D, C.ink);

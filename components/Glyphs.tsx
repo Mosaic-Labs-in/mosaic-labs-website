@@ -26,31 +26,3 @@ export function DomainGlyph({ kind }: { kind: "energy" | "voice" | "visual" | "d
     </svg>
   );
 }
-
-const BINS: [number, number, boolean][] = [
-  [52, 46, true], [128, 46, false], [204, 46, true], [280, 102, true], [356, 102, false],
-  [356, 182, true], [280, 214, true], [204, 214, false], [128, 158, true], [52, 158, true],
-];
-
-/** AMC waste collection: bins, segregation status and the planned route between them. */
-export function RouteMap() {
-  return (
-    <figure className="route" data-reveal>
-      <svg viewBox="0 0 408 260" role="img" aria-label="A street grid with ten bins and one optimised collection route linking them">
-        <g className="route-streets">
-          {[46, 102, 158, 214].map((y) => <line key={y} x1="20" x2="388" y1={y} y2={y} />)}
-          {[52, 128, 204, 280, 356].map((x) => <line key={x} y1="20" y2="240" x1={x} x2={x} />)}
-        </g>
-        <path className="route-path" pathLength={1} d="M52 46 H204 V102 H356 V182 H280 V214 H128 V158 H52" />
-        {BINS.map(([x, y, ok], i) => (
-          <rect key={i} x={x - 7} y={y - 7} width="14" height="14" rx="2" className={ok ? "bin" : "bin bin-mixed"} style={{ "--i": i } as React.CSSProperties} />
-        ))}
-      </svg>
-      <figcaption className="route-key">
-        <span><i className="key-bin"></i>Segregated at source</span>
-        <span><i className="key-bin key-mixed"></i>Mixed waste</span>
-        <span><i className="key-route"></i>Planned route</span>
-      </figcaption>
-    </figure>
-  );
-}
